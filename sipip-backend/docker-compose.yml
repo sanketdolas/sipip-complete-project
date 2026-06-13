@@ -1,0 +1,132 @@
+version: '3.9'
+
+services:
+  # MySQL Database
+  db:
+    image: mysql:8.0
+    container_name: sipip_db
+    environment:
+      MYSQL_ROOT_PASSWORD: ${DB_PASSWORD:-rootpass}
+      MYSQL_DATABASE: ${DB_NAME:-sipip_db}
+      MYSQL_USER: ${DB_USER:-sipip}
+      MYSQL_PASSWORD: ${DB_PASSWORD:-sipip_pass}
+    ports:
+      - "3307:3306"
+    volumes:
+      - db_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - sipip_network
+
+  # # Redis Cache
+  # redis:
+  #   image: redis:7-alpine
+  #   container_name: sipip_redis
+  #   ports:
+  #     - "6379:6379"
+  #   volumes:
+  #     - redis_data:/data
+  #   healthcheck:
+  #     test: ["CMD", "redis-cli", "ping"]
+  #     interval: 10s
+  #     timeout: 5s
+  #     retries: 5
+  #   networks:
+  #     - sipip_network
+
+  # Django Application
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: sipip_web
+    command: >
+      sh /app/entrypoint.sh
+    environment:
+      DEBUG: ${DEBUG:-False}
+      SECRET_KEY: ${SECRET_KEY:-django-insecure-change-me}
+      ALLOWED_HOSTS: ${ALLOWED_HOSTS:-localhost,127.0.0.1}
+      DB_NAME: ${DB_NAME:-sipip_db}
+      DB_USER: ${DB_USER:-sipip}
+      DB_PASSWORD: ${DB_PASSWORD:-sipip_pass}
+      DB_HOST: db
+      DB_PORT: 3306
+      # REDIS_URL: redis://redis:6379/0
+      EMAIL_HOST: ${EMAIL_HOST:-smtp.gmail.com}
+      EMAIL_USER: ${EMAIL_USER:-}
+      EMAIL_PASS: ${EMAIL_PASS:-}
+    ports:
+      - "8000:8000"
+    volumes:
+      - .:/app
+      - static_volume:/app/staticfiles
+      - media_volume:/app/media
+      - logs_volume:/app/logs
+    depends_on:
+      db:
+        condition: service_healthy
+      # redis:
+      #   condition: service_healthy
+    networks:
+      - sipip_network
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/api/"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+  # Celery Worker (for async tasks)
+  # celery:
+  #   build:
+  #     context: .
+  #     dockerfile: Dockerfile
+  #   container_name: sipip_celery
+  #   command: celery -A sipip_portal worker --loglevel=info
+  #   environment:
+  #     DEBUG: ${DEBUG:-False}
+  #     SECRET_KEY: ${SECRET_KEY:-django-insecure-change-me}
+  #     DB_NAME: ${DB_NAME:-sipip_db}
+  #     DB_USER: ${DB_USER:-sipip}
+  #     DB_PASSWORD: ${DB_PASSWORD:-sipip_pass}
+  #     DB_HOST: db
+  #     DB_PORT: 3306
+  #     # REDIS_URL: redis://redis:6379/0
+  #   volumes:
+  #     - .:/app
+  #   depends_on:
+  #     - db
+  #     # - redis
+  #     - web
+  #   networks:
+  #     - sipip_network
+
+  # Nginx Reverse Proxy (optional)
+  # nginx:
+  #   image: nginx:alpine
+  #   container_name: sipip_nginx
+  #   ports:
+  #     - "80:80"
+  #   volumes:
+  #     - ./nginx.conf:/etc/nginx/nginx.conf:ro
+  #     - static_volume:/app/staticfiles:ro
+  #     - media_volume:/app/media:ro
+  #   depends_on:
+  #     - web
+  #   networks:
+  #     - sipip_network
+
+volumes:
+  db_data:
+  redis_data:
+  static_volume:
+  media_volume:
+  logs_volume:
+
+networks:
+  sipip_network:
+    driver: bridge

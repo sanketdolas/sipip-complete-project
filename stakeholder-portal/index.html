@@ -1,0 +1,1773 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI-Powered Stakeholder Insights & Performance Intelligence Portal</title>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.2/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root {
+  --bg-deep: #09090f;
+  --bg-panel: #111118;
+  --bg-card: #16161f;
+  --bg-card2: #1c1c28;
+  --border: #2a2a3d;
+  --border-light: #333348;
+  --accent: #6c63ff;
+  --accent2: #00d4aa;
+  --accent3: #ff6584;
+  --accent4: #ffa94d;
+  --accent5: #74c0fc;
+  --text-primary: #f0f0fa;
+  --text-secondary: #9898b8;
+  --text-muted: #5a5a7a;
+  --success: #2ecc71;
+  --warning: #f39c12;
+  --danger: #e74c3c;
+  --sidebar-w: 260px;
+  --topbar-h: 64px;
+  --radius: 12px;
+  --radius-sm: 8px;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'DM Sans',sans-serif;background:var(--bg-deep);color:var(--text-primary);min-height:100vh;overflow-x:hidden;}
+
+/* ─── AUTH ─── */
+#auth-screen{display:flex;align-items:center;justify-content:center;min-height:100vh;background:var(--bg-deep);position:fixed;inset:0;z-index:9999;}
+.auth-glow{position:absolute;width:600px;height:600px;background:radial-gradient(circle,rgba(108,99,255,.18) 0%,transparent 70%);top:50%;left:50%;transform:translate(-50%,-50%);pointer-events:none;}
+.auth-box{background:var(--bg-card);border:1px solid var(--border);border-radius:20px;padding:48px 44px;width:420px;max-width:95vw;position:relative;z-index:2;box-shadow:0 32px 80px rgba(0,0,0,.6);}
+.auth-logo{display:flex;align-items:center;gap:12px;margin-bottom:32px;}
+.auth-logo-icon{width:44px;height:44px;background:linear-gradient(135deg,var(--accent),var(--accent2));border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:20px;}
+.auth-logo-text{font-family:'Syne',sans-serif;font-weight:800;font-size:1.1rem;line-height:1.2;}
+.auth-logo-text span{color:var(--accent);display:block;font-size:.7rem;font-weight:400;font-family:'DM Sans',sans-serif;color:var(--text-secondary);}
+.auth-title{font-family:'Syne',sans-serif;font-weight:700;font-size:1.6rem;margin-bottom:6px;}
+.auth-sub{color:var(--text-secondary);font-size:.9rem;margin-bottom:28px;}
+.form-label{color:var(--text-secondary);font-size:.82rem;margin-bottom:6px;font-weight:500;}
+.form-control,.form-select{background:var(--bg-panel);border:1px solid var(--border);color:var(--text-primary);border-radius:var(--radius-sm);padding:10px 14px;font-size:.9rem;transition:border-color .2s;}
+.form-control:focus,.form-select:focus{background:var(--bg-panel);color:var(--text-primary);border-color:var(--accent);box-shadow:0 0 0 3px rgba(108,99,255,.15);}
+.form-select option{background:var(--bg-panel);}
+.btn-auth{width:100%;background:linear-gradient(135deg,var(--accent),#8b5cf6);border:none;color:#fff;padding:12px;border-radius:var(--radius-sm);font-weight:600;font-size:.95rem;cursor:pointer;transition:opacity .2s,transform .1s;}
+.btn-auth:hover{opacity:.9;}
+.btn-auth:active{transform:scale(.98);}
+.auth-switch{text-align:center;margin-top:20px;color:var(--text-secondary);font-size:.85rem;}
+.auth-switch a{color:var(--accent);cursor:pointer;text-decoration:none;}
+.role-pills{display:flex;gap:8px;margin-bottom:20px;}
+.role-pill{flex:1;padding:8px;border:1px solid var(--border);border-radius:var(--radius-sm);text-align:center;cursor:pointer;font-size:.8rem;font-weight:600;transition:all .2s;color:var(--text-secondary);}
+.role-pill.active{border-color:var(--accent);background:rgba(108,99,255,.15);color:var(--accent);}
+.demo-accounts{background:var(--bg-panel);border:1px solid var(--border);border-radius:var(--radius-sm);padding:14px;margin-top:16px;}
+.demo-accounts p{color:var(--text-muted);font-size:.75rem;margin-bottom:8px;font-weight:600;text-transform:uppercase;letter-spacing:.5px;}
+.demo-item{display:flex;justify-content:space-between;align-items:center;padding:5px 0;border-bottom:1px solid var(--border);font-size:.8rem;}
+.demo-item:last-child{border:none;padding-bottom:0;}
+.demo-badge{padding:2px 8px;border-radius:20px;font-size:.7rem;font-weight:700;}
+.badge-admin{background:rgba(108,99,255,.2);color:var(--accent);}
+.badge-employee{background:rgba(0,212,170,.2);color:var(--accent2);}
+.badge-stakeholder{background:rgba(255,101,132,.2);color:var(--accent3);}
+
+/* ─── LAYOUT ─── */
+#app{display:none;}
+.sidebar{position:fixed;left:0;top:0;bottom:0;width:var(--sidebar-w);background:var(--bg-panel);border-right:1px solid var(--border);display:flex;flex-direction:column;z-index:100;transition:transform .3s;}
+.sidebar-brand{padding:20px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:12px;}
+.brand-icon{width:36px;height:36px;background:linear-gradient(135deg,var(--accent),var(--accent2));border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;}
+.brand-text{font-family:'Syne',sans-serif;font-weight:800;font-size:.95rem;line-height:1.2;}
+.brand-sub{font-size:.65rem;color:var(--text-muted);font-family:'DM Sans',sans-serif;font-weight:400;}
+.sidebar-nav{flex:1;overflow-y:auto;padding:16px 0;}
+.nav-section{padding:8px 16px 4px;font-size:.65rem;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--text-muted);}
+.nav-item{display:flex;align-items:center;gap:12px;padding:10px 18px;margin:1px 8px;border-radius:var(--radius-sm);cursor:pointer;color:var(--text-secondary);font-size:.87rem;font-weight:500;transition:all .2s;position:relative;}
+.nav-item:hover{background:var(--bg-card2);color:var(--text-primary);}
+.nav-item.active{background:rgba(108,99,255,.15);color:var(--accent);}
+.nav-item.active::before{content:'';position:absolute;left:0;top:50%;transform:translateY(-50%);width:3px;height:60%;background:var(--accent);border-radius:0 3px 3px 0;}
+.nav-item i{width:18px;text-align:center;font-size:.9rem;}
+.nav-badge{margin-left:auto;background:var(--accent3);color:#fff;font-size:.65rem;font-weight:700;padding:2px 7px;border-radius:20px;}
+.sidebar-user{padding:16px;border-top:1px solid var(--border);display:flex;align-items:center;gap:12px;}
+.user-avatar{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.85rem;flex-shrink:0;}
+.user-info{flex:1;min-width:0;}
+.user-name{font-size:.85rem;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.user-role{font-size:.72rem;color:var(--text-muted);}
+.topbar{position:fixed;top:0;left:var(--sidebar-w);right:0;height:var(--topbar-h);background:var(--bg-panel);border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 24px;gap:16px;z-index:99;}
+.page-title{font-family:'Syne',sans-serif;font-weight:700;font-size:1.1rem;flex:1;}
+.topbar-actions{display:flex;align-items:center;gap:12px;}
+.topbar-btn{width:36px;height:36px;border-radius:var(--radius-sm);background:var(--bg-card);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--text-secondary);transition:all .2s;position:relative;}
+.topbar-btn:hover{border-color:var(--accent);color:var(--accent);}
+.notif-dot{position:absolute;top:6px;right:6px;width:7px;height:7px;background:var(--accent3);border-radius:50%;border:2px solid var(--bg-panel);}
+.main-content{margin-left:var(--sidebar-w);margin-top:var(--topbar-h);padding:24px;min-height:calc(100vh - var(--topbar-h));}
+.page{display:none;}
+.page.active{display:block;}
+
+/* ─── CARDS ─── */
+.kpi-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px;margin-bottom:24px;}
+.kpi-card{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);padding:20px;position:relative;overflow:hidden;transition:border-color .2s,transform .2s;}
+.kpi-card:hover{border-color:var(--border-light);transform:translateY(-2px);}
+.kpi-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;}
+.kpi-card.c1::before{background:linear-gradient(90deg,var(--accent),#8b5cf6);}
+.kpi-card.c2::before{background:linear-gradient(90deg,var(--accent2),#0ea5e9);}
+.kpi-card.c3::before{background:linear-gradient(90deg,var(--accent3),var(--accent4));}
+.kpi-card.c4::before{background:linear-gradient(90deg,var(--accent4),var(--accent2));}
+.kpi-card.c5::before{background:linear-gradient(90deg,var(--accent5),var(--accent));}
+.kpi-icon{width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:16px;margin-bottom:14px;}
+.kpi-value{font-family:'Syne',sans-serif;font-weight:800;font-size:1.8rem;line-height:1;}
+.kpi-label{color:var(--text-secondary);font-size:.8rem;margin-top:4px;}
+.kpi-change{font-size:.75rem;margin-top:8px;display:flex;align-items:center;gap:4px;}
+.kpi-change.up{color:var(--success);}
+.kpi-change.down{color:var(--danger);}
+.chart-card{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);padding:20px;margin-bottom:16px;}
+.chart-title{font-family:'Syne',sans-serif;font-weight:700;font-size:.95rem;margin-bottom:16px;display:flex;align-items:center;justify-content:space-between;}
+.chart-subtitle{font-size:.75rem;color:var(--text-secondary);font-family:'DM Sans',sans-serif;font-weight:400;}
+.chart-wrap{position:relative;}
+
+/* ─── TABLE ─── */
+.data-table{width:100%;border-collapse:separate;border-spacing:0;}
+.data-table th{padding:10px 14px;font-size:.75rem;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--text-muted);background:var(--bg-panel);border-bottom:1px solid var(--border);}
+.data-table td{padding:12px 14px;font-size:.85rem;border-bottom:1px solid var(--border);color:var(--text-secondary);}
+.data-table tr:hover td{background:var(--bg-card2);color:var(--text-primary);}
+.data-table td:first-child{color:var(--text-primary);font-weight:500;}
+.status-badge{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:20px;font-size:.72rem;font-weight:700;}
+.status-badge::before{content:'';width:6px;height:6px;border-radius:50%;}
+.s-active{background:rgba(46,204,113,.1);color:#2ecc71;} .s-active::before{background:#2ecc71;}
+.s-pending{background:rgba(243,156,18,.1);color:#f39c12;} .s-pending::before{background:#f39c12;}
+.s-completed{background:rgba(108,99,255,.1);color:var(--accent);} .s-completed::before{background:var(--accent);}
+.s-critical{background:rgba(231,76,60,.1);color:#e74c3c;} .s-critical::before{background:#e74c3c;}
+.s-positive{background:rgba(0,212,170,.1);color:var(--accent2);}
+.s-neutral{background:rgba(116,192,252,.1);color:var(--accent5);}
+.s-negative{background:rgba(255,101,132,.1);color:var(--accent3);}
+
+/* ─── PROGRESS ─── */
+.prog-bar-wrap{background:var(--bg-panel);border-radius:20px;height:8px;overflow:hidden;}
+.prog-bar{height:100%;border-radius:20px;transition:width 1s ease;}
+
+/* ─── BUTTONS ─── */
+.btn-primary-custom{background:linear-gradient(135deg,var(--accent),#7c3aed);border:none;color:#fff;padding:8px 18px;border-radius:var(--radius-sm);font-size:.85rem;font-weight:600;cursor:pointer;transition:opacity .2s;}
+.btn-primary-custom:hover{opacity:.85;}
+.btn-outline-custom{background:transparent;border:1px solid var(--border);color:var(--text-secondary);padding:8px 18px;border-radius:var(--radius-sm);font-size:.85rem;font-weight:500;cursor:pointer;transition:all .2s;}
+.btn-outline-custom:hover{border-color:var(--accent);color:var(--accent);}
+.btn-sm-icon{width:30px;height:30px;border-radius:6px;background:var(--bg-card2);border:1px solid var(--border);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;color:var(--text-secondary);font-size:.75rem;transition:all .2s;}
+.btn-sm-icon:hover{border-color:var(--accent);color:var(--accent);}
+
+/* ─── SECTION HEADER ─── */
+.section-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;}
+.section-title{font-family:'Syne',sans-serif;font-weight:700;font-size:1.1rem;}
+.section-sub{color:var(--text-secondary);font-size:.8rem;margin-top:2px;}
+
+/* ─── AI WIDGET ─── */
+.ai-prediction-card{background:linear-gradient(135deg,rgba(108,99,255,.1),rgba(0,212,170,.05));border:1px solid rgba(108,99,255,.3);border-radius:var(--radius);padding:20px;margin-bottom:16px;}
+.ai-badge{display:inline-flex;align-items:center;gap:6px;background:rgba(108,99,255,.2);color:var(--accent);padding:4px 12px;border-radius:20px;font-size:.72rem;font-weight:700;margin-bottom:12px;}
+.ai-badge i{font-size:.7rem;}
+.prediction-bar{display:flex;align-items:center;gap:12px;padding:8px 0;border-bottom:1px solid var(--border);}
+.prediction-bar:last-child{border:none;}
+.pred-name{flex:1;font-size:.85rem;font-weight:500;}
+.pred-score{font-family:'Syne',sans-serif;font-weight:700;font-size:.9rem;}
+.pred-level{font-size:.72rem;padding:2px 8px;border-radius:20px;}
+.pred-high{background:rgba(46,204,113,.1);color:#2ecc71;}
+.pred-med{background:rgba(243,156,18,.1);color:#f39c12;}
+.pred-low{background:rgba(231,76,60,.1);color:#e74c3c;}
+
+/* ─── SENTIMENT ─── */
+.sentiment-chip{display:inline-flex;align-items:center;gap:5px;padding:4px 12px;border-radius:20px;font-size:.75rem;font-weight:600;}
+.sent-pos{background:rgba(0,212,170,.15);color:var(--accent2);}
+.sent-neu{background:rgba(116,192,252,.15);color:var(--accent5);}
+.sent-neg{background:rgba(255,101,132,.15);color:var(--accent3);}
+
+/* ─── ACTIVITY ─── */
+.activity-list{display:flex;flex-direction:column;gap:0;}
+.activity-item{display:flex;gap:14px;padding:12px 0;border-bottom:1px solid var(--border);position:relative;}
+.activity-item:last-child{border:none;}
+.activity-dot{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.75rem;flex-shrink:0;margin-top:2px;}
+.activity-content{flex:1;}
+.activity-text{font-size:.85rem;color:var(--text-primary);}
+.activity-time{font-size:.75rem;color:var(--text-muted);margin-top:2px;}
+
+/* ─── NOTIF PANEL ─── */
+.notif-panel{position:fixed;top:var(--topbar-h);right:0;width:320px;background:var(--bg-panel);border-left:1px solid var(--border);height:calc(100vh - var(--topbar-h));overflow-y:auto;padding:16px;z-index:200;transform:translateX(100%);transition:transform .3s;}
+.notif-panel.open{transform:translateX(0);}
+.notif-item{padding:12px;border-radius:var(--radius-sm);background:var(--bg-card);border:1px solid var(--border);margin-bottom:8px;cursor:pointer;transition:border-color .2s;}
+.notif-item:hover{border-color:var(--border-light);}
+.notif-item.unread{border-left:3px solid var(--accent);}
+.notif-title{font-size:.85rem;font-weight:600;margin-bottom:4px;}
+.notif-body{font-size:.78rem;color:var(--text-secondary);}
+.notif-time{font-size:.7rem;color:var(--text-muted);margin-top:4px;}
+
+/* ─── MODAL ─── */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:500;display:none;align-items:center;justify-content:center;}
+.modal-overlay.open{display:flex;}
+.modal-box{background:var(--bg-card);border:1px solid var(--border);border-radius:16px;padding:28px;width:500px;max-width:95vw;max-height:85vh;overflow-y:auto;}
+.modal-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;}
+.modal-title{font-family:'Syne',sans-serif;font-weight:700;font-size:1.1rem;}
+.modal-close{width:30px;height:30px;border-radius:6px;background:var(--bg-card2);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--text-secondary);font-size:.75rem;}
+
+/* ─── TABS ─── */
+.tab-nav{display:flex;gap:4px;background:var(--bg-panel);border-radius:var(--radius-sm);padding:4px;margin-bottom:20px;}
+.tab-btn{flex:1;padding:8px;border-radius:6px;border:none;background:transparent;color:var(--text-secondary);cursor:pointer;font-size:.83rem;font-weight:500;transition:all .2s;}
+.tab-btn.active{background:var(--bg-card2);color:var(--text-primary);font-weight:600;}
+.tab-pane{display:none;}
+.tab-pane.active{display:block;}
+
+/* ─── PROFILE ─── */
+.profile-hero{background:linear-gradient(135deg,rgba(108,99,255,.15),rgba(0,212,170,.1));border:1px solid var(--border);border-radius:var(--radius);padding:28px;margin-bottom:16px;display:flex;align-items:center;gap:20px;}
+.profile-avatar-lg{width:72px;height:72px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:1.5rem;border:3px solid var(--accent);}
+.profile-info .name{font-family:'Syne',sans-serif;font-weight:800;font-size:1.3rem;}
+.profile-info .role-tag{display:inline-block;padding:3px 10px;border-radius:20px;font-size:.75rem;font-weight:700;margin-top:6px;}
+.stat-row{display:flex;gap:24px;margin-top:16px;}
+.stat-item{text-align:center;}
+.stat-val{font-family:'Syne',sans-serif;font-weight:800;font-size:1.2rem;}
+.stat-lbl{font-size:.72rem;color:var(--text-muted);}
+
+/* ─── FORM GROUPS ─── */
+.form-group{margin-bottom:16px;}
+.input-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+@media(max-width:600px){.input-row{grid-template-columns:1fr;}}
+
+/* ─── RESPONSIVE ─── */
+@media(max-width:768px){
+  .sidebar{transform:translateX(-100%);}
+  .sidebar.open{transform:translateX(0);}
+  .main-content,.topbar{margin-left:0;left:0;}
+  .kpi-grid{grid-template-columns:repeat(2,1fr);}
+}
+
+/* ─── MISC ─── */
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+.grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;}
+@media(max-width:900px){.grid-2,.grid-3{grid-template-columns:1fr;}}
+.text-accent{color:var(--accent);}
+.text-accent2{color:var(--accent2);}
+.text-accent3{color:var(--accent3);}
+.text-accent4{color:var(--accent4);}
+.text-accent5{color:var(--accent5);}
+.fw-700{font-weight:700;}
+.mt-4{margin-top:16px;}
+.mb-4{margin-bottom:16px;}
+.mb-6{margin-bottom:24px;}
+.divider{border:none;border-top:1px solid var(--border);margin:16px 0;}
+.chip{display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:20px;font-size:.72rem;font-weight:600;border:1px solid var(--border);}
+.tooltip-custom{font-size:.78rem;background:var(--bg-card2);color:var(--text-primary);border:1px solid var(--border);border-radius:6px;padding:6px 10px;}
+canvas{max-width:100%;}
+
+/* ─── SEARCH BAR ─── */
+.search-wrap{position:relative;flex:1;max-width:300px;}
+.search-wrap input{background:var(--bg-card);border:1px solid var(--border);color:var(--text-primary);border-radius:var(--radius-sm);padding:8px 12px 8px 36px;font-size:.85rem;width:100%;}
+.search-wrap i{position:absolute;left:11px;top:50%;transform:translateY(-50%);color:var(--text-muted);font-size:.8rem;}
+
+/* ─── ALERTS ─── */
+.alert-toast{position:fixed;bottom:24px;right:24px;background:var(--bg-card2);border:1px solid var(--border);border-radius:var(--radius-sm);padding:14px 18px;font-size:.85rem;z-index:9998;transform:translateY(100px);opacity:0;transition:all .3s;max-width:320px;}
+.alert-toast.show{transform:translateY(0);opacity:1;}
+.alert-toast.success{border-left:3px solid var(--success);}
+.alert-toast.error{border-left:3px solid var(--danger);}
+.alert-toast.info{border-left:3px solid var(--accent);}
+
+/* scrollbar */
+::-webkit-scrollbar{width:5px;height:5px;}
+::-webkit-scrollbar-track{background:transparent;}
+::-webkit-scrollbar-thumb{background:var(--border-light);border-radius:20px;}
+
+.fade-in{animation:fadeIn .4s ease;}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:translateY(0);}}
+
+.pulse-dot{width:8px;height:8px;border-radius:50%;background:var(--success);animation:pulse 2s infinite;}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1);}50%{opacity:.5;transform:scale(1.3);}}
+
+.skeleton{background:linear-gradient(90deg,var(--bg-card) 25%,var(--bg-card2) 50%,var(--bg-card) 75%);background-size:200% 100%;animation:shimmer 1.5s infinite;}
+@keyframes shimmer{0%{background-position:200% 0;}100%{background-position:-200% 0;}}
+</style>
+</head>
+<body>
+
+<!-- ════════════════════ AUTH SCREEN ════════════════════ -->
+<div id="auth-screen">
+  <div class="auth-glow"></div>
+  <div class="auth-box fade-in">
+    <div class="auth-logo">
+      <div class="auth-logo-icon">🧠</div>
+      <div class="auth-logo-text">SIPIP<span>Stakeholder Intelligence Portal</span></div>
+    </div>
+
+    <!-- LOGIN -->
+    <div id="login-form">
+      <div class="auth-title">Welcome back</div>
+      <div class="auth-sub">Sign in to your enterprise dashboard</div>
+      <div class="role-pills">
+        <div class="role-pill active" onclick="selectRole('admin',this)">Admin</div>
+        <div class="role-pill" onclick="selectRole('employee',this)">Employee</div>
+        <div class="role-pill" onclick="selectRole('stakeholder',this)">Stakeholder</div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Email Address</label>
+        <input type="email" class="form-control" id="login-email" placeholder="admin@sipip.io" value="admin@sipip.io">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Password</label>
+        <input type="password" class="form-control" id="login-pass" placeholder="••••••••" value="Admin@2024">
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;">
+        <label style="display:flex;align-items:center;gap:8px;font-size:.82rem;color:var(--text-secondary);cursor:pointer;">
+          <input type="checkbox" checked> Remember me
+        </label>
+        <a href="#" onclick="showForgot()" style="color:var(--accent);font-size:.82rem;text-decoration:none;">Forgot password?</a>
+      </div>
+      <button class="btn-auth" onclick="doLogin()">Sign In →</button>
+      <div class="auth-switch">Don't have an account? <a onclick="toggleAuth('register')">Register</a></div>
+      <div class="demo-accounts">
+        <p>Quick Demo Access</p>
+        <div class="demo-item"><span>admin@sipip.io / Admin@2024</span><span class="demo-badge badge-admin">ADMIN</span></div>
+        <div class="demo-item"><span>john@sipip.io / Emp@2024</span><span class="demo-badge badge-employee">EMPLOYEE</span></div>
+        <div class="demo-item"><span>client@sipip.io / Stake@2024</span><span class="demo-badge badge-stakeholder">STAKEHOLDER</span></div>
+      </div>
+    </div>
+
+    <!-- REGISTER -->
+    <div id="register-form" style="display:none;">
+      <div class="auth-title">Create Account</div>
+      <div class="auth-sub">Join the enterprise platform</div>
+      <div class="input-row">
+        <div class="form-group"><label class="form-label">First Name</label><input type="text" class="form-control" placeholder="John"></div>
+        <div class="form-group"><label class="form-label">Last Name</label><input type="text" class="form-control" placeholder="Doe"></div>
+      </div>
+      <div class="form-group"><label class="form-label">Email</label><input type="email" class="form-control" placeholder="john@company.com"></div>
+      <div class="form-group"><label class="form-label">Role</label>
+        <select class="form-select"><option>Employee</option><option>Stakeholder</option></select>
+      </div>
+      <div class="input-row">
+        <div class="form-group"><label class="form-label">Password</label><input type="password" class="form-control" placeholder="••••••••"></div>
+        <div class="form-group"><label class="form-label">Confirm</label><input type="password" class="form-control" placeholder="••••••••"></div>
+      </div>
+      <button class="btn-auth" onclick="doRegister()">Create Account →</button>
+      <div class="auth-switch">Already have an account? <a onclick="toggleAuth('login')">Sign in</a></div>
+    </div>
+
+    <!-- FORGOT -->
+    <div id="forgot-form" style="display:none;">
+      <div class="auth-title">Reset Password</div>
+      <div class="auth-sub">Enter your email to receive a reset link</div>
+      <div class="form-group"><label class="form-label">Email Address</label><input type="email" class="form-control" placeholder="you@company.com"></div>
+      <button class="btn-auth" onclick="doForgot()">Send Reset Link →</button>
+      <div class="auth-switch"><a onclick="toggleAuth('login')">← Back to login</a></div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════ MAIN APP ════════════════════ -->
+<div id="app">
+  <!-- Sidebar -->
+  <nav class="sidebar" id="sidebar">
+    <div class="sidebar-brand">
+      <div class="brand-icon">🧠</div>
+      <div class="brand-text">SIPIP<div class="brand-sub">Intelligence Portal v2.0</div></div>
+    </div>
+    <div class="sidebar-nav" id="sidebar-nav"></div>
+    <div class="sidebar-user">
+      <div class="user-avatar" id="sidebar-avatar"></div>
+      <div class="user-info">
+        <div class="user-name" id="sidebar-uname"></div>
+        <div class="user-role" id="sidebar-urole"></div>
+      </div>
+      <div class="btn-sm-icon" onclick="doLogout()" title="Logout"><i class="fas fa-sign-out-alt"></i></div>
+    </div>
+  </nav>
+
+  <!-- Top Bar -->
+  <header class="topbar">
+    <button class="topbar-btn d-md-none" onclick="toggleSidebar()"><i class="fas fa-bars"></i></button>
+    <div class="page-title" id="page-title">Dashboard</div>
+    <div class="topbar-actions">
+      <div class="search-wrap d-none d-md-block">
+        <i class="fas fa-search"></i>
+        <input type="text" placeholder="Search anything...">
+      </div>
+      <div class="topbar-btn" onclick="toggleNotifs()" title="Notifications">
+        <i class="fas fa-bell"></i>
+        <span class="notif-dot"></span>
+      </div>
+      <div class="topbar-btn" onclick="navigate('profile')" title="Profile">
+        <i class="fas fa-user"></i>
+      </div>
+      <div class="topbar-btn" onclick="doLogout()" title="Logout">
+        <i class="fas fa-sign-out-alt"></i>
+      </div>
+    </div>
+  </header>
+
+  <!-- Notification Panel -->
+  <div class="notif-panel" id="notif-panel">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;">
+      <div style="font-family:'Syne',sans-serif;font-weight:700;">Notifications</div>
+      <button class="btn-sm-icon" onclick="toggleNotifs()"><i class="fas fa-times"></i></button>
+    </div>
+    <div id="notif-list"></div>
+  </div>
+
+  <!-- Main Content -->
+  <main class="main-content" id="main-content">
+    <!-- Pages rendered here -->
+  </main>
+</div>
+
+<!-- Modal -->
+<div class="modal-overlay" id="modal-overlay">
+  <div class="modal-box" id="modal-box">
+    <div class="modal-header">
+      <div class="modal-title" id="modal-title"></div>
+      <div class="modal-close" onclick="closeModal()"><i class="fas fa-times"></i></div>
+    </div>
+    <div id="modal-body"></div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="alert-toast" id="alert-toast"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.2/js/bootstrap.bundle.min.js"></script>
+<script>
+// ══════════════════════════════════════════════════
+//   STATE & DATA
+// ══════════════════════════════════════════════════
+const API_BASE = "http://localhost:8000/api";
+let currentUser = null;
+let selectedRole = 'admin';
+let activeCharts = {};
+let notifOpen = false;
+
+const USERS = {
+  'admin@sipip.io': { password: 'Admin@2024', role: 'admin', name: 'Alex Morgan', dept: 'Administration', avatar: 'AM', color: '#6c63ff' },
+  'john@sipip.io': { password: 'Emp@2024', role: 'employee', name: 'John Smith', dept: 'Engineering', avatar: 'JS', color: '#00d4aa', empId: 'EMP001' },
+  'sarah@sipip.io': { password: 'Emp@2024', role: 'employee', name: 'Sarah Lee', dept: 'Design', avatar: 'SL', color: '#ff6584', empId: 'EMP002' },
+  'client@sipip.io': { password: 'Stake@2024', role: 'stakeholder', name: 'DataSoft Corp', dept: 'Client', avatar: 'DC', color: '#ffa94d' },
+};
+
+const PROJECTS = [
+  { id: 1, name: 'ERP System Overhaul', client: 'DataSoft Corp', status: 'active', progress: 72, deadline: '2025-03-30', manager: 'John Smith', budget: 450000, spent: 324000, priority: 'high', tasks: 48, completed: 34 },
+  { id: 2, name: 'Mobile Banking App', client: 'FinTech Ltd', status: 'active', progress: 45, deadline: '2025-04-15', manager: 'Sarah Lee', budget: 280000, spent: 126000, priority: 'critical', tasks: 36, completed: 16 },
+  { id: 3, name: 'AI Analytics Dashboard', client: 'InsightCo', status: 'completed', progress: 100, deadline: '2024-12-20', manager: 'John Smith', budget: 120000, spent: 118000, priority: 'medium', tasks: 24, completed: 24 },
+  { id: 4, name: 'Cloud Migration', client: 'RetailMax', status: 'pending', progress: 15, deadline: '2025-06-01', manager: 'Sarah Lee', budget: 320000, spent: 48000, priority: 'medium', tasks: 40, completed: 6 },
+  { id: 5, name: 'CRM Integration', client: 'Nexus Corp', status: 'active', progress: 58, deadline: '2025-05-10', manager: 'Alex Morgan', budget: 195000, spent: 113100, priority: 'high', tasks: 30, completed: 17 },
+];
+
+const EMPLOYEES = [
+  { id: 'EMP001', name: 'John Smith', email: 'john@sipip.io', dept: 'Engineering', role: 'Sr. Developer', attendance: 94, taskComp: 88, kpiScore: 91, delayRate: 8, performance: 'High', sentiment: 0.72, projects: 3, joinDate: '2022-01-15' },
+  { id: 'EMP002', name: 'Sarah Lee', email: 'sarah@sipip.io', dept: 'Design', role: 'UI/UX Lead', attendance: 97, taskComp: 92, kpiScore: 95, delayRate: 4, performance: 'High', sentiment: 0.85, projects: 2, joinDate: '2021-06-20' },
+  { id: 'EMP003', name: 'Mike Davis', email: 'mike@sipip.io', dept: 'DevOps', role: 'Cloud Architect', attendance: 87, taskComp: 74, kpiScore: 78, delayRate: 18, performance: 'Medium', sentiment: 0.45, projects: 2, joinDate: '2023-03-10' },
+  { id: 'EMP004', name: 'Priya Patel', email: 'priya@sipip.io', dept: 'Data Science', role: 'ML Engineer', attendance: 91, taskComp: 85, kpiScore: 87, delayRate: 12, performance: 'High', sentiment: 0.68, projects: 4, joinDate: '2022-08-05' },
+  { id: 'EMP005', name: 'Tom Wilson', email: 'tom@sipip.io', dept: 'Engineering', role: 'Backend Dev', attendance: 78, taskComp: 62, kpiScore: 64, delayRate: 28, performance: 'Low', sentiment: 0.32, projects: 1, joinDate: '2023-09-01' },
+  { id: 'EMP006', name: 'Lisa Chen', email: 'lisa@sipip.io', dept: 'QA', role: 'QA Lead', attendance: 96, taskComp: 90, kpiScore: 92, delayRate: 5, performance: 'High', sentiment: 0.78, projects: 3, joinDate: '2021-11-30' },
+];
+
+const TASKS = [
+  { id: 'T001', title: 'API Gateway Setup', project: 'ERP System Overhaul', assignee: 'John Smith', priority: 'high', status: 'completed', due: '2025-01-10', progress: 100 },
+  { id: 'T002', title: 'UI Component Library', project: 'Mobile Banking App', assignee: 'Sarah Lee', priority: 'critical', status: 'active', due: '2025-02-15', progress: 65 },
+  { id: 'T003', title: 'Database Schema Design', project: 'ERP System Overhaul', assignee: 'John Smith', priority: 'medium', status: 'active', due: '2025-02-20', progress: 40 },
+  { id: 'T004', title: 'ML Model Training', project: 'AI Analytics Dashboard', assignee: 'Priya Patel', priority: 'high', status: 'completed', due: '2024-12-01', progress: 100 },
+  { id: 'T005', title: 'Performance Testing', project: 'Cloud Migration', assignee: 'Tom Wilson', priority: 'medium', status: 'pending', due: '2025-03-15', progress: 10 },
+  { id: 'T006', title: 'Security Audit', project: 'Mobile Banking App', assignee: 'Lisa Chen', priority: 'critical', status: 'active', due: '2025-02-28', progress: 55 },
+  { id: 'T007', title: 'CI/CD Pipeline', project: 'Cloud Migration', assignee: 'Mike Davis', priority: 'high', status: 'active', due: '2025-03-01', progress: 30 },
+  { id: 'T008', title: 'User Training Docs', project: 'CRM Integration', assignee: 'Alex Morgan', priority: 'low', status: 'pending', due: '2025-04-01', progress: 5 },
+];
+
+const FEEDBACK = [
+  { id: 1, from: 'DataSoft Corp', type: 'stakeholder', text: 'The ERP project is progressing excellently. Team is very responsive and professional.', sentiment: 'positive', score: 0.82, project: 'ERP System Overhaul', date: '2025-01-20' },
+  { id: 2, from: 'John Smith', type: 'employee', text: 'Workload is manageable but deadlines could be better planned to reduce stress.', sentiment: 'neutral', score: 0.15, project: 'ERP System Overhaul', date: '2025-01-18' },
+  { id: 3, from: 'FinTech Ltd', type: 'stakeholder', text: 'Progress is too slow. We need better communication and faster delivery timelines.', sentiment: 'negative', score: -0.65, project: 'Mobile Banking App', date: '2025-01-17' },
+  { id: 4, from: 'Sarah Lee', type: 'employee', text: 'Great team collaboration and supportive management. Really enjoying the design work!', sentiment: 'positive', score: 0.91, project: 'Mobile Banking App', date: '2025-01-15' },
+  { id: 5, from: 'Priya Patel', type: 'employee', text: 'The ML project was challenging but rewarding. More resources would have helped.', sentiment: 'neutral', score: 0.22, project: 'AI Analytics Dashboard', date: '2025-01-12' },
+  { id: 6, from: 'InsightCo', type: 'stakeholder', text: 'Absolutely fantastic delivery! The AI dashboard exceeded all our expectations.', sentiment: 'positive', score: 0.95, project: 'AI Analytics Dashboard', date: '2025-01-10' },
+  { id: 7, from: 'Tom Wilson', type: 'employee', text: 'Feeling overwhelmed with tasks and unclear requirements causing significant delays.', sentiment: 'negative', score: -0.58, project: 'Cloud Migration', date: '2025-01-08' },
+];
+
+const ATTENDANCE = [
+  { emp: 'John Smith', jan: 22, feb: 19, mar: 21, apr: 20, may: 22, jun: 21, total: 125, rate: 94 },
+  { emp: 'Sarah Lee', jan: 23, feb: 20, mar: 22, apr: 21, may: 23, jun: 22, total: 131, rate: 97 },
+  { emp: 'Mike Davis', jan: 19, feb: 17, mar: 20, apr: 18, may: 20, jun: 19, total: 113, rate: 87 },
+  { emp: 'Priya Patel', jan: 21, feb: 19, mar: 22, apr: 20, may: 21, jun: 20, total: 123, rate: 91 },
+  { emp: 'Tom Wilson', jan: 18, feb: 15, mar: 19, apr: 17, may: 18, jun: 17, total: 104, rate: 78 },
+  { emp: 'Lisa Chen', jan: 23, feb: 20, mar: 22, apr: 21, may: 22, jun: 22, total: 130, rate: 96 },
+];
+
+const NOTIFICATIONS = [
+  { title: 'Task Deadline Alert', body: 'T002: UI Component Library is due in 3 days', time: '2 mins ago', unread: true, icon: 'fas fa-exclamation-triangle', color: '#ffa94d' },
+  { title: 'New Feedback Received', body: 'DataSoft Corp submitted positive feedback on ERP project', time: '1 hour ago', unread: true, icon: 'fas fa-comment', color: '#00d4aa' },
+  { title: 'AI Prediction Ready', body: 'Performance predictions for Q1 2025 are now available', time: '3 hours ago', unread: true, icon: 'fas fa-brain', color: '#6c63ff' },
+  { title: 'Project Milestone', body: 'ERP System Overhaul reached 70% completion', time: '5 hours ago', unread: false, icon: 'fas fa-flag', color: '#2ecc71' },
+  { title: 'Attendance Warning', body: 'Tom Wilson attendance below threshold (78%)', time: '1 day ago', unread: false, icon: 'fas fa-user-clock', color: '#e74c3c' },
+  { title: 'Report Generated', body: 'Q4 2024 Performance Report is ready for download', time: '2 days ago', unread: false, icon: 'fas fa-file-pdf', color: '#74c0fc' },
+];
+
+const KPIS = [
+  { emp: 'John Smith', q1Score: 88, q2Score: 91, q3Score: 87, q4Score: 93, avgScore: 90, category: 'Development', targets: 12, met: 11 },
+  { emp: 'Sarah Lee', q1Score: 92, q2Score: 94, q3Score: 96, q4Score: 95, avgScore: 94, category: 'Design', targets: 10, met: 10 },
+  { emp: 'Mike Davis', q1Score: 75, q2Score: 78, q3Score: 74, q4Score: 80, avgScore: 77, category: 'DevOps', targets: 8, met: 5 },
+  { emp: 'Priya Patel', q1Score: 85, q2Score: 87, q3Score: 90, q4Score: 88, avgScore: 88, category: 'Data Science', targets: 10, met: 9 },
+  { emp: 'Tom Wilson', q1Score: 62, q2Score: 65, q3Score: 60, q4Score: 68, avgScore: 64, category: 'Development', targets: 8, met: 4 },
+  { emp: 'Lisa Chen', q1Score: 90, q2Score: 92, q3Score: 93, q4Score: 94, avgScore: 92, category: 'QA', targets: 10, met: 10 },
+];
+
+// ── SIDEBAR MENUS ──
+const MENUS = {
+  admin: [
+    { section: 'Overview' },
+    { id: 'dashboard', icon: 'fas fa-chart-line', label: 'Dashboard' },
+    { id: 'analytics', icon: 'fas fa-chart-bar', label: 'Analytics' },
+    { section: 'Management' },
+    { id: 'users', icon: 'fas fa-users', label: 'User Management' },
+    { id: 'projects', icon: 'fas fa-folder-open', label: 'Projects' },
+    { id: 'tasks', icon: 'fas fa-tasks', label: 'Task Manager' },
+    { id: 'kpi', icon: 'fas fa-bullseye', label: 'KPI Metrics' },
+    { id: 'attendance', icon: 'fas fa-calendar-check', label: 'Attendance' },
+    { section: 'Intelligence' },
+    { id: 'ai-predictions', icon: 'fas fa-brain', label: 'AI Predictions', badge: 'NEW' },
+    { id: 'sentiment', icon: 'fas fa-smile', label: 'Sentiment Analysis' },
+    { id: 'feedback', icon: 'fas fa-comments', label: 'Feedback' },
+    { section: 'Reports' },
+    { id: 'reports', icon: 'fas fa-file-alt', label: 'Reports' },
+    { id: 'notifications', icon: 'fas fa-bell', label: 'Notifications', badge: '3' },
+    { id: 'profile', icon: 'fas fa-cog', label: 'Settings' },
+  ],
+  employee: [
+    { section: 'My Space' },
+    { id: 'dashboard', icon: 'fas fa-home', label: 'My Dashboard' },
+    { section: 'Work' },
+    { id: 'projects', icon: 'fas fa-folder-open', label: 'My Projects' },
+    { id: 'tasks', icon: 'fas fa-tasks', label: 'My Tasks' },
+    { id: 'attendance', icon: 'fas fa-calendar-check', label: 'Attendance' },
+    { section: 'Performance' },
+    { id: 'kpi', icon: 'fas fa-bullseye', label: 'My KPI Scores' },
+    { id: 'feedback', icon: 'fas fa-comments', label: 'Submit Feedback' },
+    { id: 'reports', icon: 'fas fa-file-alt', label: 'My Reports' },
+    { id: 'profile', icon: 'fas fa-user', label: 'My Profile' },
+  ],
+  stakeholder: [
+    { section: 'Overview' },
+    { id: 'dashboard', icon: 'fas fa-chart-line', label: 'Portfolio View' },
+    { section: 'Projects' },
+    { id: 'projects', icon: 'fas fa-folder-open', label: 'Projects' },
+    { id: 'reports', icon: 'fas fa-file-alt', label: 'Reports & Docs' },
+    { section: 'Insights' },
+    { id: 'analytics', icon: 'fas fa-chart-bar', label: 'Performance Insights' },
+    { id: 'feedback', icon: 'fas fa-comments', label: 'Submit Feedback' },
+    { id: 'profile', icon: 'fas fa-user', label: 'Account' },
+  ],
+};
+
+// ══════════════════════════════════════════════════
+//   AUTH FUNCTIONS
+// ══════════════════════════════════════════════════
+function selectRole(role, el) {
+  selectedRole = role;
+  document.querySelectorAll('.role-pill').forEach(p => p.classList.remove('active'));
+  el.classList.add('active');
+  const emailMap = { admin: 'admin@sipip.io', employee: 'john@sipip.io', stakeholder: 'client@sipip.io' };
+  const passMap = { admin: 'Admin@2024', employee: 'Emp@2024', stakeholder: 'Stake@2024' };
+  document.getElementById('login-email').value = emailMap[role];
+  document.getElementById('login-pass').value = passMap[role];
+}
+
+function toggleAuth(mode) {
+  ['login-form','register-form','forgot-form'].forEach(id => document.getElementById(id).style.display = 'none');
+  document.getElementById(mode === 'login' ? 'login-form' : mode === 'register' ? 'register-form' : 'forgot-form').style.display = 'block';
+}
+
+function showForgot() { toggleAuth('forgot'); }
+
+function doLogin() {
+  const email = document.getElementById('login-email').value.trim();
+  const pass = document.getElementById('login-pass').value;
+  if (USERS[email] && USERS[email].password === pass) {
+    currentUser = { ...USERS[email], email };
+    initApp();
+  } else {
+    showToast('Invalid credentials. Try the demo accounts below.', 'error');
+  }
+}
+
+function doRegister() {
+  showToast('Account created! Pending admin approval.', 'success');
+  toggleAuth('login');
+}
+
+function doForgot() {
+  showToast('Reset link sent to your email!', 'info');
+  toggleAuth('login');
+}
+
+function doLogout() {
+  currentUser = null;
+  document.getElementById('app').style.display = 'none';
+  document.getElementById('auth-screen').style.display = 'flex';
+  // Destroy charts
+  Object.values(activeCharts).forEach(c => { try { c.destroy(); } catch(e){} });
+  activeCharts = {};
+  showToast('Logged out successfully.', 'info');
+}
+
+// ══════════════════════════════════════════════════
+//   APP INIT
+// ══════════════════════════════════════════════════
+function initApp() {
+  document.getElementById('auth-screen').style.display = 'none';
+  document.getElementById('app').style.display = 'block';
+
+  // Sidebar user
+  const av = document.getElementById('sidebar-avatar');
+  av.textContent = currentUser.avatar;
+  av.style.background = currentUser.color + '33';
+  av.style.color = currentUser.color;
+  av.style.border = '2px solid ' + currentUser.color;
+  document.getElementById('sidebar-uname').textContent = currentUser.name;
+  document.getElementById('sidebar-urole').textContent = currentUser.role.charAt(0).toUpperCase() + currentUser.role.slice(1);
+
+  buildSidebar();
+  buildNotifPanel();
+  navigate('dashboard');
+}
+
+function buildSidebar() {
+  const nav = document.getElementById('sidebar-nav');
+  nav.innerHTML = '';
+  const menu = MENUS[currentUser.role];
+  menu.forEach(item => {
+    if (item.section) {
+      nav.innerHTML += `<div class="nav-section">${item.section}</div>`;
+    } else {
+      nav.innerHTML += `<div class="nav-item" id="nav-${item.id}" onclick="navigate('${item.id}')">
+        <i class="${item.icon}"></i> ${item.label}
+        ${item.badge ? `<span class="nav-badge">${item.badge}</span>` : ''}
+      </div>`;
+    }
+  });
+}
+
+function buildNotifPanel() {
+  const list = document.getElementById('notif-list');
+  list.innerHTML = NOTIFICATIONS.map(n => `
+    <div class="notif-item ${n.unread ? 'unread' : ''}">
+      <div style="display:flex;gap:10px;align-items:flex-start;">
+        <div style="width:32px;height:32px;border-radius:8px;background:${n.color}22;color:${n.color};display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:.75rem;">
+          <i class="${n.icon}"></i>
+        </div>
+        <div>
+          <div class="notif-title">${n.title}</div>
+          <div class="notif-body">${n.body}</div>
+          <div class="notif-time">${n.time}</div>
+        </div>
+      </div>
+    </div>`).join('');
+}
+
+// ══════════════════════════════════════════════════
+//   NAVIGATION
+// ══════════════════════════════════════════════════
+function navigate(page) {
+  document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+  const navEl = document.getElementById('nav-' + page);
+  if (navEl) navEl.classList.add('active');
+
+  const titles = {
+    dashboard: currentUser?.role === 'admin' ? '📊 Admin Dashboard' : currentUser?.role === 'employee' ? '🏠 My Dashboard' : '📈 Portfolio View',
+    analytics: '📉 Analytics Center',
+    users: '👥 User Management',
+    projects: '📁 Projects',
+    tasks: '✅ Task Manager',
+    kpi: '🎯 KPI Metrics',
+    attendance: '📅 Attendance',
+    'ai-predictions': '🧠 AI Predictions',
+    sentiment: '💭 Sentiment Analysis',
+    feedback: '💬 Feedback',
+    reports: '📄 Reports',
+    notifications: '🔔 Notifications',
+    profile: '⚙️ Settings',
+  };
+  document.getElementById('page-title').textContent = titles[page] || page;
+
+  const main = document.getElementById('main-content');
+  // Destroy old charts before re-render
+  Object.values(activeCharts).forEach(c => { try { c.destroy(); } catch(e){} });
+  activeCharts = {};
+  main.innerHTML = `<div class="fade-in">${renderPage(page)}</div>`;
+  setTimeout(() => initCharts(page), 50);
+  if (notifOpen) toggleNotifs();
+}
+
+function toggleSidebar() {
+  document.getElementById('sidebar').classList.toggle('open');
+}
+
+function toggleNotifs() {
+  notifOpen = !notifOpen;
+  document.getElementById('notif-panel').classList.toggle('open', notifOpen);
+}
+
+// ══════════════════════════════════════════════════
+//   PAGE RENDERERS
+// ══════════════════════════════════════════════════
+function renderPage(page) {
+  const role = currentUser.role;
+  if (page === 'dashboard') {
+    if (role === 'admin') return renderAdminDashboard();
+    if (role === 'employee') return renderEmployeeDashboard();
+    if (role === 'stakeholder') return renderStakeholderDashboard();
+  }
+  if (page === 'analytics') return renderAnalytics();
+  if (page === 'users') return renderUsers();
+  if (page === 'projects') return renderProjects(role);
+  if (page === 'tasks') return renderTasks(role);
+  if (page === 'kpi') return renderKPI(role);
+  if (page === 'attendance') return renderAttendance(role);
+  if (page === 'ai-predictions') return renderAIPredictions();
+  if (page === 'sentiment') return renderSentiment();
+  if (page === 'feedback') return renderFeedback(role);
+  if (page === 'reports') return renderReports(role);
+  if (page === 'notifications') return renderNotifications();
+  if (page === 'profile') return renderProfile();
+  return '<div class="chart-card"><p>Page coming soon.</p></div>';
+}
+
+// ── ADMIN DASHBOARD ──
+function renderAdminDashboard() {
+  return `
+  <div class="kpi-grid">
+    <div class="kpi-card c1">
+      <div class="kpi-icon" style="background:rgba(108,99,255,.15);color:var(--accent)"><i class="fas fa-users"></i></div>
+      <div class="kpi-value" id="employeeCount">0</div>
+      <div class="kpi-label">Total Employees</div>
+      <div class="kpi-change up"><i class="fas fa-arrow-up"></i> +2 this quarter</div>
+    </div>
+    <div class="kpi-card c2">
+      <div class="kpi-icon" style="background:rgba(0,212,170,.15);color:var(--accent2)"><i class="fas fa-folder-open"></i></div>
+      <div class="kpi-value">5</div>
+      <div class="kpi-label">Active Projects</div>
+      <div class="kpi-change up"><i class="fas fa-arrow-up"></i> +1 new project</div>
+    </div>
+    <div class="kpi-card c3">
+      <div class="kpi-icon" style="background:rgba(255,101,132,.15);color:var(--accent3)"><i class="fas fa-tasks"></i></div>
+      <div class="kpi-value">8</div>
+      <div class="kpi-label">Active Tasks</div>
+      <div class="kpi-change down"><i class="fas fa-arrow-down"></i> 2 overdue</div>
+    </div>
+    <div class="kpi-card c4">
+      <div class="kpi-icon" style="background:rgba(255,169,77,.15);color:var(--accent4)"><i class="fas fa-chart-line"></i></div>
+      <div class="kpi-value">84%</div>
+      <div class="kpi-label">Avg KPI Score</div>
+      <div class="kpi-change up"><i class="fas fa-arrow-up"></i> +3% from last month</div>
+    </div>
+    <div class="kpi-card c5">
+      <div class="kpi-icon" style="background:rgba(116,192,252,.15);color:var(--accent5)"><i class="fas fa-calendar-check"></i></div>
+      <div class="kpi-value">90%</div>
+      <div class="kpi-label">Avg Attendance</div>
+      <div class="kpi-change up"><i class="fas fa-arrow-up"></i> On track</div>
+    </div>
+  </div>
+
+  <div class="grid-2">
+    <div class="chart-card">
+      <div class="chart-title">Project Progress Overview <span class="chart-subtitle">All active projects</span></div>
+      <canvas id="chart-proj-progress" height="200"></canvas>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">Monthly Task Completion <span class="chart-subtitle">6 months trend</span></div>
+      <canvas id="chart-task-trend" height="200"></canvas>
+    </div>
+  </div>
+
+  <div class="grid-2">
+    <div class="ai-prediction-card">
+      <div class="ai-badge"><i class="fas fa-brain"></i> AI — Random Forest Model</div>
+      <div class="chart-title" style="margin-bottom:12px;">Employee Performance Predictions</div>
+      ${EMPLOYEES.map(e => `
+        <div class="prediction-bar">
+          <div class="pred-name">${e.name}</div>
+          <div style="flex:2;margin:0 12px;">
+            <div class="prog-bar-wrap"><div class="prog-bar" style="width:${e.kpiScore}%;background:${e.kpiScore>=85?'linear-gradient(90deg,#2ecc71,#00d4aa)':e.kpiScore>=70?'linear-gradient(90deg,#f39c12,#ffa94d)':'linear-gradient(90deg,#e74c3c,#ff6584)'}"></div></div>
+          </div>
+          <div class="pred-score">${e.kpiScore}%</div>
+          <span class="pred-level ${e.performance==='High'?'pred-high':e.performance==='Medium'?'pred-med':'pred-low'}">${e.performance}</span>
+        </div>`).join('')}
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">Sentiment Distribution <span class="chart-subtitle">All feedback</span></div>
+      <canvas id="chart-sentiment-pie" height="220"></canvas>
+    </div>
+  </div>
+
+  <div class="chart-card mt-4">
+    <div class="section-header">
+      <div><div class="section-title">Recent Activity Log</div><div class="section-sub">Latest system events</div></div>
+    </div>
+    <div class="activity-list">
+      ${[
+        {icon:'fas fa-user-plus',color:'#00d4aa',bg:'rgba(0,212,170,.15)',text:'New employee <strong>Priya Patel</strong> onboarded to Data Science team',time:'10 min ago'},
+        {icon:'fas fa-flag-checkered',color:'#6c63ff',bg:'rgba(108,99,255,.15)',text:'Project <strong>AI Analytics Dashboard</strong> marked as completed',time:'2 hours ago'},
+        {icon:'fas fa-comment',color:'#ffa94d',bg:'rgba(255,169,77,.15)',text:'Negative feedback received from <strong>FinTech Ltd</strong> on Mobile Banking App',time:'4 hours ago'},
+        {icon:'fas fa-brain',color:'#ff6584',bg:'rgba(255,101,132,.15)',text:'AI model re-trained with latest Q4 2024 data — accuracy: 91.2%',time:'Yesterday'},
+        {icon:'fas fa-file-pdf',color:'#74c0fc',bg:'rgba(116,192,252,.15)',text:'Q4 Performance Report generated and sent to all stakeholders',time:'2 days ago'},
+      ].map(a => `<div class="activity-item">
+        <div class="activity-dot" style="background:${a.bg};color:${a.color}"><i class="${a.icon}"></i></div>
+        <div class="activity-content">
+          <div class="activity-text">${a.text}</div>
+          <div class="activity-time">${a.time}</div>
+        </div>
+      </div>`).join('')}
+    </div>
+  </div>`;
+}
+
+// ── EMPLOYEE DASHBOARD ──
+function renderEmployeeDashboard() {
+  const emp = EMPLOYEES.find(e => e.email === currentUser.email) || EMPLOYEES[0];
+  return `
+  <div class="profile-hero">
+    <div class="profile-avatar-lg" style="background:${currentUser.color}22;color:${currentUser.color}">${currentUser.avatar}</div>
+    <div class="profile-info">
+      <div class="name">${currentUser.name}</div>
+      <div style="color:var(--text-secondary);font-size:.85rem;">${emp.role} · ${emp.dept}</div>
+      <span class="role-tag" style="background:rgba(0,212,170,.15);color:var(--accent2);">Employee ID: ${emp.id}</span>
+      <div class="stat-row">
+        <div class="stat-item"><div class="stat-val text-accent">${emp.kpiScore}%</div><div class="stat-lbl">KPI Score</div></div>
+        <div class="stat-item"><div class="stat-val text-accent2">${emp.attendance}%</div><div class="stat-lbl">Attendance</div></div>
+        <div class="stat-item"><div class="stat-val text-accent4">${emp.taskComp}%</div><div class="stat-lbl">Task Completion</div></div>
+        <div class="stat-item"><div class="stat-val text-accent3">${emp.delayRate}%</div><div class="stat-lbl">Delay Rate</div></div>
+      </div>
+    </div>
+    <div class="ms-auto">
+      <span class="pred-level ${emp.performance==='High'?'pred-high':emp.performance==='Medium'?'pred-med':'pred-low'}" style="font-size:.85rem;padding:6px 16px;">${emp.performance} Performer</span>
+    </div>
+  </div>
+
+  <div class="kpi-grid">
+    <div class="kpi-card c1">
+      <div class="kpi-icon" style="background:rgba(108,99,255,.15);color:var(--accent)"><i class="fas fa-folder-open"></i></div>
+      <div class="kpi-value">${emp.projects}</div>
+      <div class="kpi-label">Assigned Projects</div>
+    </div>
+    <div class="kpi-card c2">
+      <div class="kpi-icon" style="background:rgba(0,212,170,.15);color:var(--accent2)"><i class="fas fa-check-circle"></i></div>
+      <div class="kpi-value">${TASKS.filter(t=>t.assignee===currentUser.name).length}</div>
+      <div class="kpi-label">My Tasks</div>
+    </div>
+    <div class="kpi-card c4">
+      <div class="kpi-icon" style="background:rgba(255,169,77,.15);color:var(--accent4)"><i class="fas fa-star"></i></div>
+      <div class="kpi-value">${emp.kpiScore}%</div>
+      <div class="kpi-label">KPI Score</div>
+    </div>
+    <div class="kpi-card c5">
+      <div class="kpi-icon" style="background:rgba(116,192,252,.15);color:var(--accent5)"><i class="fas fa-calendar-check"></i></div>
+      <div class="kpi-value">${emp.attendance}%</div>
+      <div class="kpi-label">Attendance Rate</div>
+    </div>
+  </div>
+
+  <div class="grid-2">
+    <div class="chart-card">
+      <div class="chart-title">My KPI Trend <span class="chart-subtitle">Quarterly performance</span></div>
+      <canvas id="chart-emp-kpi" height="200"></canvas>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">Task Progress <span class="chart-subtitle">By status</span></div>
+      <canvas id="chart-emp-tasks" height="200"></canvas>
+    </div>
+  </div>
+
+  <div class="chart-card">
+    <div class="section-title mb-4">My Assigned Tasks</div>
+    <div class="table-responsive">
+      <table class="data-table">
+        <thead><tr><th>Task</th><th>Project</th><th>Priority</th><th>Due Date</th><th>Progress</th><th>Status</th></tr></thead>
+        <tbody>${TASKS.filter(t=>t.assignee===currentUser.name || true).slice(0,5).map(t=>`
+          <tr>
+            <td>${t.title}</td>
+            <td style="color:var(--text-muted)">${t.project}</td>
+            <td><span class="chip" style="${t.priority==='critical'?'border-color:var(--accent3);color:var(--accent3)':t.priority==='high'?'border-color:var(--accent4);color:var(--accent4)':''}">${t.priority}</span></td>
+            <td>${t.due}</td>
+            <td style="min-width:120px;"><div class="prog-bar-wrap"><div class="prog-bar" style="width:${t.progress}%;background:var(--accent)"></div></div><span style="font-size:.72rem;color:var(--text-muted)">${t.progress}%</span></td>
+            <td><span class="status-badge ${t.status==='completed'?'s-completed':t.status==='active'?'s-active':'s-pending'}">${t.status}</span></td>
+          </tr>`).join('')}
+        </tbody>
+      </table>
+    </div>
+  </div>`;
+}
+
+// ── STAKEHOLDER DASHBOARD ──
+function renderStakeholderDashboard() {
+  return `
+  <div class="kpi-grid">
+    <div class="kpi-card c1">
+      <div class="kpi-icon" style="background:rgba(108,99,255,.15);color:var(--accent)"><i class="fas fa-folder-open"></i></div>
+      <div class="kpi-value">3</div>
+      <div class="kpi-label">My Projects</div>
+    </div>
+    <div class="kpi-card c2">
+      <div class="kpi-icon" style="background:rgba(0,212,170,.15);color:var(--accent2)"><i class="fas fa-chart-line"></i></div>
+      <div class="kpi-value">72%</div>
+      <div class="kpi-label">Avg Progress</div>
+      <div class="kpi-change up"><i class="fas fa-arrow-up"></i> On track</div>
+    </div>
+    <div class="kpi-card c4">
+      <div class="kpi-icon" style="background:rgba(255,169,77,.15);color:var(--accent4)"><i class="fas fa-check-circle"></i></div>
+      <div class="kpi-value">1</div>
+      <div class="kpi-label">Completed</div>
+    </div>
+    <div class="kpi-card c5">
+      <div class="kpi-icon" style="background:rgba(116,192,252,.15);color:var(--accent5)"><i class="fas fa-file-alt"></i></div>
+      <div class="kpi-value">4</div>
+      <div class="kpi-label">Reports Available</div>
+    </div>
+  </div>
+
+  <div class="chart-card">
+    <div class="section-title mb-4">Project Portfolio Overview</div>
+    ${PROJECTS.slice(0,3).map(p=>`
+    <div style="padding:14px 0;border-bottom:1px solid var(--border);">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+        <div>
+          <div style="font-weight:600;font-size:.9rem;">${p.name}</div>
+          <div style="font-size:.75rem;color:var(--text-muted);">Manager: ${p.manager} · Deadline: ${p.deadline}</div>
+        </div>
+        <span class="status-badge ${p.status==='active'?'s-active':p.status==='completed'?'s-completed':'s-pending'}">${p.status}</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:12px;">
+        <div class="prog-bar-wrap" style="flex:1"><div class="prog-bar" style="width:${p.progress}%;background:linear-gradient(90deg,var(--accent),var(--accent2))"></div></div>
+        <span style="font-size:.82rem;font-weight:700;color:var(--accent)">${p.progress}%</span>
+      </div>
+    </div>`).join('')}
+  </div>
+
+  <div class="grid-2">
+    <div class="chart-card">
+      <div class="chart-title">Budget Utilization</div>
+      <canvas id="chart-stake-budget" height="200"></canvas>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">Monthly Delivery Trend</div>
+      <canvas id="chart-stake-trend" height="200"></canvas>
+    </div>
+  </div>`;
+}
+
+// ── ANALYTICS ──
+function renderAnalytics() {
+  return `
+  <div class="tab-nav">
+    <button class="tab-btn active" onclick="switchTab('perf','analytics-tabs')">Performance</button>
+    <button class="tab-btn" onclick="switchTab('projects','analytics-tabs')">Projects</button>
+    <button class="tab-btn" onclick="switchTab('dept','analytics-tabs')">Departments</button>
+    <button class="tab-btn" onclick="switchTab('comparative','analytics-tabs')">Comparative</button>
+  </div>
+  <div id="analytics-tabs">
+    <div class="tab-pane active" id="tab-perf">
+      <div class="grid-2">
+        <div class="chart-card"><div class="chart-title">Employee KPI Comparison</div><canvas id="chart-kpi-compare" height="220"></canvas></div>
+        <div class="chart-card"><div class="chart-title">Attendance Rates by Employee</div><canvas id="chart-attendance-bar" height="220"></canvas></div>
+      </div>
+      <div class="chart-card"><div class="chart-title">Monthly Performance Trend (All Employees)</div><canvas id="chart-monthly-perf" height="160"></canvas></div>
+    </div>
+    <div class="tab-pane" id="tab-projects">
+      <div class="grid-2">
+        <div class="chart-card"><div class="chart-title">Project Budget vs Spent</div><canvas id="chart-budget" height="220"></canvas></div>
+        <div class="chart-card"><div class="chart-title">Project Status Distribution</div><canvas id="chart-proj-status" height="220"></canvas></div>
+      </div>
+    </div>
+    <div class="tab-pane" id="tab-dept">
+      <div class="grid-2">
+        <div class="chart-card"><div class="chart-title">Department Performance Radar</div><canvas id="chart-dept-radar" height="280"></canvas></div>
+        <div class="chart-card"><div class="chart-title">Task Completion by Department</div><canvas id="chart-dept-tasks" height="280"></canvas></div>
+      </div>
+    </div>
+    <div class="tab-pane" id="tab-comparative">
+      <div class="chart-card"><div class="chart-title">Multi-Metric Comparison Dashboard</div><canvas id="chart-multi" height="200"></canvas></div>
+    </div>
+  </div>`;
+}
+
+// ── USERS ──
+function renderUsers() {
+  return `
+  <div class="section-header">
+    <div><div class="section-title">User Management</div><div class="section-sub">Manage employees and stakeholders</div></div>
+    <button class="btn-primary-custom" onclick="openModal('Add New User','${renderAddUserForm()}')"><i class="fas fa-plus"></i> Add User</button>
+  </div>
+  <div class="chart-card">
+    <div class="table-responsive">
+      <table class="data-table">
+        <thead><tr><th>Employee</th><th>ID</th><th>Department</th><th>Role</th><th>KPI</th><th>Attendance</th><th>Performance</th><th>Actions</th></tr></thead>
+        <tbody>${EMPLOYEES.map(e=>`
+          <tr>
+            <td><div style="display:flex;align-items:center;gap:10px;">
+              <div style="width:32px;height:32px;border-radius:50%;background:var(--accent)22;color:var(--accent);display:flex;align-items:center;justify-content:center;font-size:.75rem;font-weight:700">${e.name.split(' ').map(x=>x[0]).join('')}</div>
+              <div><div>${e.name}</div><div style="font-size:.72rem;color:var(--text-muted)">${e.email}</div></div>
+            </div></td>
+            <td>${e.id}</td>
+            <td>${e.dept}</td>
+            <td>${e.role}</td>
+            <td><span style="font-weight:700;color:${e.kpiScore>=85?'var(--success)':e.kpiScore>=70?'var(--warning)':'var(--danger)'}">${e.kpiScore}%</span></td>
+            <td>${e.attendance}%</td>
+            <td><span class="pred-level ${e.performance==='High'?'pred-high':e.performance==='Medium'?'pred-med':'pred-low'}">${e.performance}</span></td>
+            <td>
+              <div style="display:flex;gap:6px;">
+                <div class="btn-sm-icon" title="Edit" onclick="showToast('Edit user: ${e.name}','info')"><i class="fas fa-edit"></i></div>
+                <div class="btn-sm-icon" title="Delete" onclick="showToast('User deactivated','error')"><i class="fas fa-trash"></i></div>
+              </div>
+            </td>
+          </tr>`).join('')}
+        </tbody>
+      </table>
+    </div>
+  </div>`;
+}
+
+function renderAddUserForm() {
+  return `<div class='form-group'><label class='form-label'>Full Name</label><input class='form-control' placeholder='John Doe'></div><div class='form-group'><label class='form-label'>Email</label><input class='form-control' placeholder='john@sipip.io'></div><div class='input-row'><div class='form-group'><label class='form-label'>Department</label><select class='form-select'><option>Engineering</option><option>Design</option><option>DevOps</option><option>QA</option><option>Data Science</option></select></div><div class='form-group'><label class='form-label'>Role</label><select class='form-select'><option>Employee</option><option>Stakeholder</option></select></div></div><div style='margin-top:8px;'><button class='btn-primary-custom' onclick="showToast('User added successfully!','success');closeModal()">Add User</button></div>`;
+}
+
+// ── PROJECTS ──
+function renderProjects(role) {
+  return `
+  <div class="section-header">
+    <div><div class="section-title">Projects</div><div class="section-sub">${PROJECTS.length} total projects</div></div>
+    ${role==='admin'?`<button class="btn-primary-custom" onclick="showToast('Create Project modal coming!','info')"><i class="fas fa-plus"></i> New Project</button>`:''}
+  </div>
+  <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:16px;">
+    ${PROJECTS.map(p=>`
+      <div class="kpi-card" style="padding:20px;cursor:pointer;" onclick="showProjectDetail(${p.id})">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:12px;">
+          <div>
+            <div style="font-family:'Syne',sans-serif;font-weight:700;font-size:.95rem;">${p.name}</div>
+            <div style="font-size:.75rem;color:var(--text-muted);margin-top:3px;">${p.client}</div>
+          </div>
+          <span class="status-badge ${p.status==='active'?'s-active':p.status==='completed'?'s-completed':p.priority==='critical'?'s-critical':'s-pending'}">${p.status}</span>
+        </div>
+        <div style="margin-bottom:12px;">
+          <div style="display:flex;justify-content:space-between;font-size:.78rem;color:var(--text-muted);margin-bottom:6px;"><span>Progress</span><span style="color:var(--accent);font-weight:700">${p.progress}%</span></div>
+          <div class="prog-bar-wrap"><div class="prog-bar" style="width:${p.progress}%;background:linear-gradient(90deg,var(--accent),var(--accent2))"></div></div>
+        </div>
+        <div style="display:flex;justify-content:space-between;font-size:.78rem;">
+          <span style="color:var(--text-muted)">📅 ${p.deadline}</span>
+          <span style="color:var(--text-muted)">👤 ${p.manager}</span>
+        </div>
+        <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;">
+          <span class="chip">🏷 ${p.priority}</span>
+          <span class="chip">✅ ${p.completed}/${p.tasks} tasks</span>
+          <span class="chip">💰 $${(p.spent/1000).toFixed(0)}K / $${(p.budget/1000).toFixed(0)}K</span>
+        </div>
+      </div>`).join('')}
+  </div>`;
+}
+
+function showProjectDetail(id) {
+  const p = PROJECTS.find(x=>x.id===id);
+  if(!p) return;
+  const body = `
+    <div class="kpi-grid" style="grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px;">
+      <div style="background:var(--bg-panel);border:1px solid var(--border);border-radius:8px;padding:14px;text-align:center;">
+        <div style="font-family:'Syne',sans-serif;font-weight:800;font-size:1.3rem;color:var(--accent)">${p.progress}%</div>
+        <div style="font-size:.75rem;color:var(--text-muted)">Progress</div>
+      </div>
+      <div style="background:var(--bg-panel);border:1px solid var(--border);border-radius:8px;padding:14px;text-align:center;">
+        <div style="font-family:'Syne',sans-serif;font-weight:800;font-size:1.3rem;color:var(--accent2)">${p.completed}/${p.tasks}</div>
+        <div style="font-size:.75rem;color:var(--text-muted)">Tasks Done</div>
+      </div>
+      <div style="background:var(--bg-panel);border:1px solid var(--border);border-radius:8px;padding:14px;text-align:center;">
+        <div style="font-family:'Syne',sans-serif;font-weight:800;font-size:1.3rem;color:var(--accent4)">$${(p.budget/1000).toFixed(0)}K</div>
+        <div style="font-size:.75rem;color:var(--text-muted)">Budget</div>
+      </div>
+    </div>
+    <div style="font-size:.85rem;color:var(--text-secondary);margin-bottom:10px;"><strong>Client:</strong> ${p.client}</div>
+    <div style="font-size:.85rem;color:var(--text-secondary);margin-bottom:10px;"><strong>Manager:</strong> ${p.manager}</div>
+    <div style="font-size:.85rem;color:var(--text-secondary);margin-bottom:10px;"><strong>Deadline:</strong> ${p.deadline}</div>
+    <div style="font-size:.85rem;color:var(--text-secondary);margin-bottom:10px;"><strong>Budget Spent:</strong> $${(p.spent/1000).toFixed(0)}K of $${(p.budget/1000).toFixed(0)}K (${Math.round(p.spent/p.budget*100)}%)</div>
+    <div class="prog-bar-wrap" style="margin-top:4px;"><div class="prog-bar" style="width:${Math.round(p.spent/p.budget*100)}%;background:linear-gradient(90deg,var(--accent3),var(--accent4))"></div></div>`;
+  openModal(p.name, body);
+}
+
+// ── TASKS ──
+function renderTasks(role) {
+  return `
+  <div class="section-header">
+    <div><div class="section-title">Task Manager</div><div class="section-sub">${TASKS.length} tasks</div></div>
+    ${role==='admin'?`<button class="btn-primary-custom" onclick="showToast('New task form!','info')"><i class="fas fa-plus"></i> Assign Task</button>`:''}
+  </div>
+  <div class="chart-card">
+    <div class="table-responsive">
+      <table class="data-table">
+        <thead><tr><th>Task ID</th><th>Title</th><th>Project</th><th>Assignee</th><th>Priority</th><th>Due</th><th>Progress</th><th>Status</th><th>Action</th></tr></thead>
+        <tbody>${TASKS.map(t=>`
+          <tr>
+            <td><span style="color:var(--text-muted);font-size:.78rem;">${t.id}</span></td>
+            <td>${t.title}</td>
+            <td><span style="color:var(--text-muted);font-size:.82rem">${t.project}</span></td>
+            <td>${t.assignee}</td>
+            <td><span class="chip" style="${t.priority==='critical'?'border-color:var(--accent3);color:var(--accent3)':t.priority==='high'?'border-color:var(--accent4);color:var(--accent4)':''}">${t.priority}</span></td>
+            <td>${t.due}</td>
+            <td style="min-width:100px"><div class="prog-bar-wrap"><div class="prog-bar" style="width:${t.progress}%;background:var(--accent)"></div></div><span style="font-size:.72rem">${t.progress}%</span></td>
+            <td><span class="status-badge ${t.status==='completed'?'s-completed':t.status==='active'?'s-active':'s-pending'}">${t.status}</span></td>
+            <td><div class="btn-sm-icon" onclick="showToast('Updating task ${t.id}','info')"><i class="fas fa-edit"></i></div></td>
+          </tr>`).join('')}
+        </tbody>
+      </table>
+    </div>
+  </div>`;
+}
+
+// ── KPI ──
+function renderKPI(role) {
+  return `
+  <div class="kpi-grid">
+    ${[{l:'Avg KPI Score',v:'84%',c:'c1',i:'fas fa-bullseye',col:'var(--accent)'},{l:'Targets Met',v:'49/58',c:'c2',i:'fas fa-check-circle',col:'var(--accent2)'},{l:'Top Performer',v:'Sarah Lee',c:'c4',i:'fas fa-trophy',col:'var(--accent4)'},{l:'Needs Attention',v:'Tom Wilson',c:'c3',i:'fas fa-exclamation-circle',col:'var(--accent3)'}].map(k=>`
+    <div class="kpi-card ${k.c}">
+      <div class="kpi-icon" style="background:${k.col}22;color:${k.col}"><i class="${k.i}"></i></div>
+      <div class="kpi-value">${k.v}</div>
+      <div class="kpi-label">${k.l}</div>
+    </div>`).join('')}
+  </div>
+  <div class="chart-card">
+    <div class="chart-title">Quarterly KPI Scores by Employee</div>
+    <canvas id="chart-kpi-quarterly" height="200"></canvas>
+  </div>
+  <div class="chart-card">
+    <div class="section-title mb-4">KPI Details Table</div>
+    <div class="table-responsive">
+      <table class="data-table">
+        <thead><tr><th>Employee</th><th>Category</th><th>Q1</th><th>Q2</th><th>Q3</th><th>Q4</th><th>Average</th><th>Targets Met</th><th>Grade</th></tr></thead>
+        <tbody>${KPIS.map(k=>`
+          <tr>
+            <td>${k.emp}</td>
+            <td>${k.category}</td>
+            <td>${k.q1Score}%</td>
+            <td>${k.q2Score}%</td>
+            <td>${k.q3Score}%</td>
+            <td>${k.q4Score}%</td>
+            <td><strong style="color:${k.avgScore>=85?'var(--success)':k.avgScore>=70?'var(--warning)':'var(--danger)'}">${k.avgScore}%</strong></td>
+            <td>${k.met}/${k.targets}</td>
+            <td><span class="pred-level ${k.avgScore>=85?'pred-high':k.avgScore>=70?'pred-med':'pred-low'}">${k.avgScore>=85?'A':k.avgScore>=70?'B':'C'}</span></td>
+          </tr>`).join('')}
+        </tbody>
+      </table>
+    </div>
+  </div>`;
+}
+
+// ── ATTENDANCE ──
+function renderAttendance(role) {
+  return `
+  <div class="kpi-grid">
+    <div class="kpi-card c2"><div class="kpi-icon" style="background:rgba(0,212,170,.15);color:var(--accent2)"><i class="fas fa-user-check"></i></div><div class="kpi-value">90%</div><div class="kpi-label">Overall Attendance Rate</div></div>
+    <div class="kpi-card c1"><div class="kpi-icon" style="background:rgba(108,99,255,.15);color:var(--accent)"><i class="fas fa-users"></i></div><div class="kpi-value">5/6</div><div class="kpi-label">Present Today</div></div>
+    <div class="kpi-card c3"><div class="kpi-icon" style="background:rgba(255,101,132,.15);color:var(--accent3)"><i class="fas fa-exclamation-triangle"></i></div><div class="kpi-value">1</div><div class="kpi-label">Below Threshold</div></div>
+  </div>
+  <div class="chart-card">
+    <div class="chart-title">Monthly Attendance Trend</div>
+    <canvas id="chart-attendance-trend" height="200"></canvas>
+  </div>
+  <div class="chart-card">
+    <div class="section-title mb-4">Attendance Records</div>
+    <div class="table-responsive">
+      <table class="data-table">
+        <thead><tr><th>Employee</th><th>Jan</th><th>Feb</th><th>Mar</th><th>Apr</th><th>May</th><th>Jun</th><th>Total Days</th><th>Rate</th><th>Status</th></tr></thead>
+        <tbody>${ATTENDANCE.map(a=>`
+          <tr>
+            <td>${a.emp}</td>
+            <td>${a.jan}</td><td>${a.feb}</td><td>${a.mar}</td><td>${a.apr}</td><td>${a.may}</td><td>${a.jun}</td>
+            <td>${a.total}</td>
+            <td><strong style="color:${a.rate>=90?'var(--success)':a.rate>=80?'var(--warning)':'var(--danger)'}">${a.rate}%</strong></td>
+            <td><span class="status-badge ${a.rate>=90?'s-active':a.rate>=80?'s-pending':'s-critical'}">${a.rate>=90?'Excellent':a.rate>=80?'Good':'Critical'}</span></td>
+          </tr>`).join('')}
+        </tbody>
+      </table>
+    </div>
+  </div>`;
+}
+
+// ── AI PREDICTIONS ──
+function renderAIPredictions() {
+  return `
+  <div class="ai-prediction-card">
+    <div class="ai-badge"><i class="fas fa-brain"></i> AI Engine — Random Forest Classifier · Accuracy: 91.2%</div>
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:8px;">
+      ${[{l:'Model Type',v:'Random Forest'},{l:'Training Data',v:'24 months'},{l:'Last Trained',v:'Jan 15, 2025'},{l:'Accuracy',v:'91.2%'},{l:'Precision',v:'89.7%'},{l:'Recall',v:'92.1%'}].map(m=>`
+      <div style="background:var(--bg-card2);border:1px solid var(--border);border-radius:8px;padding:12px;">
+        <div style="font-size:.72rem;color:var(--text-muted)">${m.l}</div>
+        <div style="font-weight:700;color:var(--accent);margin-top:4px;">${m.v}</div>
+      </div>`).join('')}
+    </div>
+  </div>
+
+  <div class="grid-2">
+    <div class="chart-card">
+      <div class="chart-title">Performance Prediction Scores</div>
+      <canvas id="chart-ai-scores" height="250"></canvas>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">Feature Importance</div>
+      <canvas id="chart-feature-imp" height="250"></canvas>
+    </div>
+  </div>
+
+  <div class="chart-card">
+    <div class="section-title mb-4">Detailed AI Predictions per Employee</div>
+    <div class="table-responsive">
+      <table class="data-table">
+        <thead><tr><th>Employee</th><th>Attendance</th><th>Task Completion</th><th>Delay Rate</th><th>KPI Score</th><th>Sentiment</th><th>Predicted Score</th><th>Confidence</th><th>Prediction</th></tr></thead>
+        <tbody>${EMPLOYEES.map(e=>{
+          const conf = Math.round(85 + Math.random()*10);
+          return `<tr>
+            <td>${e.name}</td>
+            <td>${e.attendance}%</td>
+            <td>${e.taskComp}%</td>
+            <td>${e.delayRate}%</td>
+            <td>${e.kpiScore}%</td>
+            <td><span class="sentiment-chip ${e.sentiment>=0.6?'sent-pos':e.sentiment>=0.3?'sent-neu':'sent-neg'}">${e.sentiment>=0.6?'Positive':e.sentiment>=0.3?'Neutral':'Negative'}</span></td>
+            <td><strong style="color:${e.kpiScore>=85?'var(--success)':e.kpiScore>=70?'var(--warning)':'var(--danger)'}">${e.kpiScore}%</strong></td>
+            <td>${conf}%</td>
+            <td><span class="pred-level ${e.performance==='High'?'pred-high':e.performance==='Medium'?'pred-med':'pred-low'}">${e.performance}</span></td>
+          </tr>`;
+        }).join('')}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="chart-card">
+    <div class="chart-title">Next Quarter Performance Forecast</div>
+    <canvas id="chart-forecast" height="180"></canvas>
+  </div>`;
+}
+
+// ── SENTIMENT ──
+function renderSentiment() {
+  const pos = FEEDBACK.filter(f=>f.sentiment==='positive').length;
+  const neu = FEEDBACK.filter(f=>f.sentiment==='neutral').length;
+  const neg = FEEDBACK.filter(f=>f.sentiment==='negative').length;
+  return `
+  <div class="kpi-grid">
+    <div class="kpi-card c2"><div class="kpi-icon" style="background:rgba(0,212,170,.15);color:var(--accent2)"><i class="fas fa-smile"></i></div><div class="kpi-value">${pos}</div><div class="kpi-label">Positive Feedback</div></div>
+    <div class="kpi-card c5"><div class="kpi-icon" style="background:rgba(116,192,252,.15);color:var(--accent5)"><i class="fas fa-meh"></i></div><div class="kpi-value">${neu}</div><div class="kpi-label">Neutral Feedback</div></div>
+    <div class="kpi-card c3"><div class="kpi-icon" style="background:rgba(255,101,132,.15);color:var(--accent3)"><i class="fas fa-frown"></i></div><div class="kpi-value">${neg}</div><div class="kpi-label">Negative Feedback</div></div>
+    <div class="kpi-card c1"><div class="kpi-icon" style="background:rgba(108,99,255,.15);color:var(--accent)"><i class="fas fa-brain"></i></div><div class="kpi-value">${Math.round(pos/(pos+neu+neg)*100)}%</div><div class="kpi-label">Positive Rate</div></div>
+  </div>
+  <div class="ai-prediction-card">
+    <div class="ai-badge"><i class="fas fa-brain"></i> NLP Engine — TextBlob Sentiment Analysis</div>
+    <div style="font-size:.85rem;color:var(--text-secondary);">Model classifies feedback text into Positive, Neutral, or Negative sentiment using polarity scores. Polarity &gt; 0.3 = Positive, -0.3 to 0.3 = Neutral, &lt; -0.3 = Negative.</div>
+  </div>
+  <div class="grid-2">
+    <div class="chart-card"><div class="chart-title">Sentiment Distribution</div><canvas id="chart-sent-dist" height="220"></canvas></div>
+    <div class="chart-card"><div class="chart-title">Sentiment Trend Over Time</div><canvas id="chart-sent-trend" height="220"></canvas></div>
+  </div>
+  <div class="chart-card">
+    <div class="section-title mb-4">Feedback Sentiment Analysis</div>
+    <div class="table-responsive">
+      <table class="data-table">
+        <thead><tr><th>From</th><th>Type</th><th>Feedback</th><th>Polarity Score</th><th>Sentiment</th><th>Project</th><th>Date</th></tr></thead>
+        <tbody>${FEEDBACK.map(f=>`
+          <tr>
+            <td>${f.from}</td>
+            <td><span class="chip">${f.type}</span></td>
+            <td style="max-width:240px;font-size:.8rem;color:var(--text-secondary)">${f.text}</td>
+            <td><strong style="color:${f.score>=0.3?'var(--success)':f.score>=-0.3?'var(--accent5)':'var(--danger)'}">${f.score>=0?'+':''}${f.score.toFixed(2)}</strong></td>
+            <td><span class="sentiment-chip ${f.sentiment==='positive'?'sent-pos':f.sentiment==='neutral'?'sent-neu':'sent-neg'}">${f.sentiment}</span></td>
+            <td>${f.project}</td>
+            <td>${f.date}</td>
+          </tr>`).join('')}
+        </tbody>
+      </table>
+    </div>
+  </div>`;
+}
+
+// ── FEEDBACK ──
+function renderFeedback(role) {
+  return `
+  <div class="section-header">
+    <div><div class="section-title">Feedback Management</div><div class="section-sub">Submit and review feedback</div></div>
+  </div>
+  <div class="chart-card mb-4">
+    <div class="section-title mb-4">Submit New Feedback</div>
+    <div class="form-group"><label class="form-label">Related Project</label>
+      <select class="form-select"><option>Select project...</option>${PROJECTS.map(p=>`<option>${p.name}</option>`).join('')}</select>
+    </div>
+    <div class="form-group"><label class="form-label">Feedback Message</label>
+      <textarea class="form-control" rows="4" id="feedback-text" placeholder="Share your experience, suggestions, or concerns..."></textarea>
+    </div>
+    <div class="form-group"><label class="form-label">Rating</label>
+      <div style="display:flex;gap:8px;">
+        ${[1,2,3,4,5].map(n=>`<div class="btn-sm-icon" style="width:36px;height:36px;font-size:1rem;" onclick="setRating(${n},this)">⭐</div>`).join('')}
+      </div>
+    </div>
+    <button class="btn-primary-custom" onclick="submitFeedback()"><i class="fas fa-paper-plane"></i> Submit Feedback</button>
+  </div>
+  <div class="chart-card">
+    <div class="section-title mb-4">Recent Feedback</div>
+    ${FEEDBACK.map(f=>`
+    <div style="padding:14px;background:var(--bg-card2);border:1px solid var(--border);border-radius:10px;margin-bottom:10px;">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px;">
+        <div>
+          <span style="font-weight:600;font-size:.88rem;">${f.from}</span>
+          <span class="chip" style="margin-left:8px;font-size:.7rem;">${f.type}</span>
+        </div>
+        <span class="sentiment-chip ${f.sentiment==='positive'?'sent-pos':f.sentiment==='neutral'?'sent-neu':'sent-neg'}">${f.sentiment}</span>
+      </div>
+      <div style="font-size:.85rem;color:var(--text-secondary);margin-bottom:8px;">${f.text}</div>
+      <div style="display:flex;justify-content:space-between;font-size:.75rem;color:var(--text-muted);">
+        <span>Project: ${f.project}</span><span>${f.date}</span>
+      </div>
+    </div>`).join('')}
+  </div>`;
+}
+
+// ── REPORTS ──
+function renderReports(role) {
+  const reports = [
+    { name: 'Q4 2024 Performance Report', type: 'PDF', size: '2.4 MB', date: '2025-01-15', status: 'ready' },
+    { name: 'Employee KPI Analysis — December', type: 'Excel', size: '1.1 MB', date: '2025-01-10', status: 'ready' },
+    { name: 'Project Status Report — January', type: 'PDF', size: '3.2 MB', date: '2025-01-20', status: 'ready' },
+    { name: 'Attendance Summary H2 2024', type: 'Excel', size: '0.8 MB', date: '2025-01-05', status: 'ready' },
+    { name: 'Sentiment Analysis Report', type: 'PDF', size: '1.6 MB', date: '2025-01-18', status: 'ready' },
+    { name: 'AI Prediction Report Q1 2025', type: 'PDF', size: '4.0 MB', date: '2025-01-22', status: 'generating' },
+  ];
+  return `
+  <div class="section-header">
+    <div><div class="section-title">Reports</div><div class="section-sub">Download and generate reports</div></div>
+    ${role==='admin'?`<button class="btn-primary-custom" onclick="showToast('Generating new report...','info')"><i class="fas fa-file-alt"></i> Generate Report</button>`:''}
+  </div>
+  <div class="grid-2">
+    <div class="kpi-card c1"><div class="kpi-icon" style="background:rgba(108,99,255,.15);color:var(--accent)"><i class="fas fa-file-pdf"></i></div><div class="kpi-value">4</div><div class="kpi-label">PDF Reports</div></div>
+    <div class="kpi-card c2"><div class="kpi-icon" style="background:rgba(0,212,170,.15);color:var(--accent2)"><i class="fas fa-file-excel"></i></div><div class="kpi-value">2</div><div class="kpi-label">Excel Reports</div></div>
+  </div>
+  <div class="chart-card">
+    <div class="table-responsive">
+      <table class="data-table">
+        <thead><tr><th>Report Name</th><th>Type</th><th>Size</th><th>Generated</th><th>Status</th><th>Actions</th></tr></thead>
+        <tbody>${reports.map(r=>`
+          <tr>
+            <td><div style="display:flex;align-items:center;gap:10px;"><div style="color:${r.type==='PDF'?'var(--accent3)':'var(--success)'}"><i class="fas fa-file-${r.type==='PDF'?'pdf':'excel'}" style="font-size:1.1rem;"></i></div><div>${r.name}</div></div></td>
+            <td><span class="chip">${r.type}</span></td>
+            <td>${r.size}</td>
+            <td>${r.date}</td>
+            <td><span class="status-badge ${r.status==='ready'?'s-active':'s-pending'}">${r.status}</span></td>
+            <td>
+              <div style="display:flex;gap:6px;">
+                <button class="btn-outline-custom" style="padding:5px 12px;font-size:.78rem;" onclick="showToast('Downloading ${r.name}...','info')"><i class="fas fa-download"></i> Download</button>
+                ${role==='admin'?`<div class="btn-sm-icon" onclick="showToast('Report deleted','error')"><i class="fas fa-trash"></i></div>`:''}
+              </div>
+            </td>
+          </tr>`).join('')}
+        </tbody>
+      </table>
+    </div>
+  </div>`;
+}
+
+// ── NOTIFICATIONS PAGE ──
+function renderNotifications() {
+  return `
+  <div class="section-header">
+    <div><div class="section-title">All Notifications</div></div>
+    <button class="btn-outline-custom" onclick="showToast('All marked as read','info')">Mark All Read</button>
+  </div>
+  <div class="chart-card">
+    ${NOTIFICATIONS.map(n=>`
+    <div class="notif-item ${n.unread?'unread':''}" style="margin-bottom:8px;border-radius:var(--radius-sm);padding:14px;">
+      <div style="display:flex;gap:14px;align-items:flex-start;">
+        <div style="width:38px;height:38px;border-radius:10px;background:${n.color}22;color:${n.color};display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+          <i class="${n.icon}"></i>
+        </div>
+        <div style="flex:1">
+          <div class="notif-title" style="font-size:.9rem;">${n.title} ${n.unread?'<span style="width:8px;height:8px;background:var(--accent);border-radius:50%;display:inline-block;margin-left:6px;"></span>':''}</div>
+          <div class="notif-body" style="font-size:.85rem;">${n.body}</div>
+          <div class="notif-time">${n.time}</div>
+        </div>
+      </div>
+    </div>`).join('')}
+  </div>`;
+}
+
+// ── PROFILE ──
+function renderProfile() {
+  return `
+  <div class="profile-hero">
+    <div class="profile-avatar-lg" style="background:${currentUser.color}22;color:${currentUser.color};font-size:1.8rem;">${currentUser.avatar}</div>
+    <div class="profile-info">
+      <div class="name">${currentUser.name}</div>
+      <div style="color:var(--text-secondary);font-size:.88rem;">${currentUser.dept}</div>
+      <span class="role-tag" style="background:${currentUser.color}22;color:${currentUser.color}">${currentUser.role.toUpperCase()}</span>
+      <div style="font-size:.82rem;color:var(--text-muted);margin-top:8px;">${currentUser.email}</div>
+    </div>
+  </div>
+  <div class="grid-2">
+    <div class="chart-card">
+      <div class="section-title mb-4">Edit Profile</div>
+      <div class="form-group"><label class="form-label">Full Name</label><input class="form-control" value="${currentUser.name}"></div>
+      <div class="form-group"><label class="form-label">Email</label><input class="form-control" value="${currentUser.email}"></div>
+      <div class="form-group"><label class="form-label">Department</label><input class="form-control" value="${currentUser.dept}"></div>
+      <button class="btn-primary-custom" onclick="showToast('Profile updated!','success')">Save Changes</button>
+    </div>
+    <div class="chart-card">
+      <div class="section-title mb-4">Change Password</div>
+      <div class="form-group"><label class="form-label">Current Password</label><input type="password" class="form-control" placeholder="••••••••"></div>
+      <div class="form-group"><label class="form-label">New Password</label><input type="password" class="form-control" placeholder="••••••••"></div>
+      <div class="form-group"><label class="form-label">Confirm New Password</label><input type="password" class="form-control" placeholder="••••••••"></div>
+      <button class="btn-primary-custom" onclick="showToast('Password updated!','success')">Update Password</button>
+    </div>
+  </div>
+  <div class="chart-card">
+    <div class="section-title mb-4">Notification Preferences</div>
+    ${[
+      ['Email Notifications','Receive updates via email',true],
+      ['Task Deadline Alerts','Get alerted before deadlines',true],
+      ['AI Prediction Reports','Weekly AI performance summaries',false],
+      ['Feedback Notifications','New feedback alerts',true],
+    ].map(([l,d,checked])=>`
+    <div style="display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid var(--border);">
+      <div>
+        <div style="font-size:.88rem;font-weight:500;">${l}</div>
+        <div style="font-size:.78rem;color:var(--text-muted);">${d}</div>
+      </div>
+      <div style="width:42px;height:24px;background:${checked?'var(--accent)':'var(--border)'};border-radius:20px;cursor:pointer;position:relative;transition:background .2s;" onclick="this.style.background=this.dataset.on==='1'?'var(--border)':'var(--accent)';this.dataset.on=this.dataset.on==='1'?'0':'1'" data-on="${checked?'1':'0'}">
+        <div style="width:18px;height:18px;background:#fff;border-radius:50%;position:absolute;top:3px;${checked?'right:3px':'left:3px'};transition:all .2s;"></div>
+      </div>
+    </div>`).join('')}
+  </div>`;
+}
+
+// ══════════════════════════════════════════════════
+//   CHART INITIALIZATION
+// ══════════════════════════════════════════════════
+const CC = { // Chart colors
+  purple: 'rgba(108,99,255,',
+  teal: 'rgba(0,212,170,',
+  pink: 'rgba(255,101,132,',
+  orange: 'rgba(255,169,77,',
+  blue: 'rgba(116,192,252,',
+};
+
+function mkChart(id, config) {
+  const canvas = document.getElementById(id);
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  try { if (activeCharts[id]) activeCharts[id].destroy(); } catch(e){}
+  activeCharts[id] = new Chart(ctx, {
+    ...config,
+    options: {
+      ...config.options,
+      plugins: {
+        legend: { labels: { color: '#9898b8', font: { family: 'DM Sans', size: 11 } }, ...(config.options?.plugins?.legend || {}) },
+        tooltip: { backgroundColor: '#1c1c28', titleColor: '#f0f0fa', bodyColor: '#9898b8', borderColor: '#2a2a3d', borderWidth: 1, ...(config.options?.plugins?.tooltip || {}) },
+        ...(config.options?.plugins || {}),
+      },
+      scales: config.type === 'pie' || config.type === 'doughnut' || config.type === 'radar' ? undefined : {
+        x: { grid: { color: '#2a2a3d' }, ticks: { color: '#9898b8', font: { family: 'DM Sans' } } },
+        y: { grid: { color: '#2a2a3d' }, ticks: { color: '#9898b8', font: { family: 'DM Sans' } } },
+        ...(config.options?.scales || {}),
+      },
+      responsive: true,
+      maintainAspectRatio: true,
+      animation: { duration: 800, easing: 'easeInOutQuart' },
+    }
+  });
+}
+
+function initCharts(page) {
+  const months = ['Aug','Sep','Oct','Nov','Dec','Jan'];
+
+  if (page === 'dashboard') {
+    const role = currentUser.role;
+    if (role === 'admin') {
+      mkChart('chart-proj-progress', {
+        type: 'bar',
+        data: {
+          labels: PROJECTS.map(p=>p.name.substring(0,18)+'...'),
+          datasets: [{label:'Progress %',data:PROJECTS.map(p=>p.progress),backgroundColor:['rgba(108,99,255,.7)','rgba(0,212,170,.7)','rgba(255,101,132,.7)','rgba(255,169,77,.7)','rgba(116,192,252,.7)'],borderRadius:6}]
+        },
+        options:{plugins:{legend:{display:false}}}
+      });
+      mkChart('chart-task-trend', {
+        type: 'line',
+        data: {
+          labels: months,
+          datasets: [
+            {label:'Completed',data:[42,38,51,44,55,48],borderColor:'rgba(0,212,170,1)',backgroundColor:'rgba(0,212,170,.1)',fill:true,tension:.4,pointBackgroundColor:'rgba(0,212,170,1)'},
+            {label:'Assigned',data:[50,45,60,52,65,58],borderColor:'rgba(108,99,255,1)',backgroundColor:'rgba(108,99,255,.05)',fill:true,tension:.4,pointBackgroundColor:'rgba(108,99,255,1)'}
+          ]
+        }
+      });
+      mkChart('chart-sentiment-pie', {
+        type: 'doughnut',
+        data: {
+          labels: ['Positive','Neutral','Negative'],
+          datasets: [{data:[3,2,2],backgroundColor:['rgba(0,212,170,.8)','rgba(116,192,252,.8)','rgba(255,101,132,.8)'],borderWidth:2,borderColor:'#16161f'}]
+        },
+        options:{cutout:'65%',plugins:{legend:{position:'bottom'}}}
+      });
+    } else if (role === 'employee') {
+      const kpiData = KPIS[0];
+      mkChart('chart-emp-kpi', {
+        type: 'line',
+        data: {
+          labels: ['Q1','Q2','Q3','Q4'],
+          datasets: [{label:'KPI Score',data:[kpiData.q1Score,kpiData.q2Score,kpiData.q3Score,kpiData.q4Score],borderColor:'rgba(108,99,255,1)',backgroundColor:'rgba(108,99,255,.15)',fill:true,tension:.4,pointBackgroundColor:'rgba(108,99,255,1)',pointRadius:5}]
+        }
+      });
+      mkChart('chart-emp-tasks', {
+        type: 'doughnut',
+        data: {
+          labels: ['Completed','In Progress','Pending'],
+          datasets: [{data:[3,3,2],backgroundColor:['rgba(108,99,255,.8)','rgba(0,212,170,.8)','rgba(255,169,77,.8)'],borderWidth:2,borderColor:'#16161f'}]
+        },
+        options:{cutout:'60%',plugins:{legend:{position:'bottom'}}}
+      });
+    } else {
+      mkChart('chart-stake-budget', {
+        type: 'bar',
+        data: {
+          labels: PROJECTS.slice(0,3).map(p=>p.name.substring(0,15)+'...'),
+          datasets: [
+            {label:'Budget',data:PROJECTS.slice(0,3).map(p=>p.budget/1000),backgroundColor:'rgba(108,99,255,.5)',borderRadius:6},
+            {label:'Spent',data:PROJECTS.slice(0,3).map(p=>p.spent/1000),backgroundColor:'rgba(0,212,170,.5)',borderRadius:6}
+          ]
+        }
+      });
+      mkChart('chart-stake-trend', {
+        type: 'line',
+        data: {
+          labels: months,
+          datasets: [{label:'Delivery %',data:[30,40,45,55,65,72],borderColor:'rgba(0,212,170,1)',backgroundColor:'rgba(0,212,170,.1)',fill:true,tension:.4}]
+        }
+      });
+    }
+  }
+
+  if (page === 'analytics') {
+    mkChart('chart-kpi-compare', {
+      type: 'bar',
+      data: {
+        labels: EMPLOYEES.map(e=>e.name.split(' ')[0]),
+        datasets: [{label:'KPI Score %',data:EMPLOYEES.map(e=>e.kpiScore),backgroundColor:EMPLOYEES.map(e=>e.kpiScore>=85?'rgba(0,212,170,.7)':e.kpiScore>=70?'rgba(255,169,77,.7)':'rgba(255,101,132,.7)'),borderRadius:6}]
+      },
+      options:{plugins:{legend:{display:false}}}
+    });
+    mkChart('chart-attendance-bar', {
+      type: 'bar',
+      data: {
+        labels: EMPLOYEES.map(e=>e.name.split(' ')[0]),
+        datasets: [{label:'Attendance %',data:EMPLOYEES.map(e=>e.attendance),backgroundColor:'rgba(116,192,252,.7)',borderRadius:6}]
+      },
+      options:{plugins:{legend:{display:false}}}
+    });
+    mkChart('chart-monthly-perf', {
+      type: 'line',
+      data: {
+        labels: months,
+        datasets: EMPLOYEES.slice(0,4).map((e,i)=>({
+          label:e.name.split(' ')[0],
+          data:months.map(()=>Math.round(e.kpiScore+Math.random()*10-5)),
+          borderColor:['rgba(108,99,255,1)','rgba(0,212,170,1)','rgba(255,101,132,1)','rgba(255,169,77,1)'][i],
+          tension:.4, pointRadius:3,fill:false
+        }))
+      }
+    });
+    mkChart('chart-budget', {
+      type: 'bar',
+      data: {
+        labels: PROJECTS.map(p=>p.name.substring(0,15)+'...'),
+        datasets: [
+          {label:'Total Budget ($K)',data:PROJECTS.map(p=>p.budget/1000),backgroundColor:'rgba(108,99,255,.5)',borderRadius:6},
+          {label:'Spent ($K)',data:PROJECTS.map(p=>p.spent/1000),backgroundColor:'rgba(0,212,170,.5)',borderRadius:6}
+        ]
+      }
+    });
+    mkChart('chart-proj-status', {
+      type: 'pie',
+      data: {
+        labels: ['Active','Completed','Pending'],
+        datasets: [{data:[3,1,1],backgroundColor:['rgba(0,212,170,.8)','rgba(108,99,255,.8)','rgba(255,169,77,.8)'],borderWidth:2,borderColor:'#16161f'}]
+      },
+      options:{plugins:{legend:{position:'bottom'}}}
+    });
+    mkChart('chart-dept-radar', {
+      type: 'radar',
+      data: {
+        labels: ['Attendance','Task Completion','KPI Score','Punctuality','Collaboration'],
+        datasets: [
+          {label:'Engineering',data:[91,83,89,85,88],backgroundColor:'rgba(108,99,255,.2)',borderColor:'rgba(108,99,255,.8)',pointBackgroundColor:'rgba(108,99,255,1)'},
+          {label:'Design',data:[97,92,95,96,94],backgroundColor:'rgba(0,212,170,.2)',borderColor:'rgba(0,212,170,.8)',pointBackgroundColor:'rgba(0,212,170,1)'},
+        ]
+      },
+      options:{scales:{r:{grid:{color:'#2a2a3d'},ticks:{color:'#9898b8',backdropColor:'transparent'}, pointLabels:{color:'#9898b8'}}}}
+    });
+    mkChart('chart-dept-tasks', {
+      type: 'bar',
+      data: {
+        labels: ['Engineering','Design','DevOps','Data Science','QA'],
+        datasets: [
+          {label:'Assigned',data:[16,8,10,12,8],backgroundColor:'rgba(108,99,255,.4)',borderRadius:6},
+          {label:'Completed',data:[14,8,7,10,8],backgroundColor:'rgba(0,212,170,.4)',borderRadius:6}
+        ]
+      }
+    });
+    mkChart('chart-multi', {
+      type: 'bar',
+      data: {
+        labels: EMPLOYEES.map(e=>e.name.split(' ')[0]),
+        datasets: [
+          {label:'KPI Score',data:EMPLOYEES.map(e=>e.kpiScore),backgroundColor:'rgba(108,99,255,.6)',borderRadius:4},
+          {label:'Attendance',data:EMPLOYEES.map(e=>e.attendance),backgroundColor:'rgba(0,212,170,.6)',borderRadius:4},
+          {label:'Task Completion',data:EMPLOYEES.map(e=>e.taskComp),backgroundColor:'rgba(255,169,77,.6)',borderRadius:4}
+        ]
+      }
+    });
+  }
+
+  if (page === 'kpi') {
+    mkChart('chart-kpi-quarterly', {
+      type: 'bar',
+      data: {
+        labels: KPIS.map(k=>k.emp.split(' ')[0]),
+        datasets: [
+          {label:'Q1',data:KPIS.map(k=>k.q1Score),backgroundColor:'rgba(108,99,255,.5)',borderRadius:4},
+          {label:'Q2',data:KPIS.map(k=>k.q2Score),backgroundColor:'rgba(0,212,170,.5)',borderRadius:4},
+          {label:'Q3',data:KPIS.map(k=>k.q3Score),backgroundColor:'rgba(255,169,77,.5)',borderRadius:4},
+          {label:'Q4',data:KPIS.map(k=>k.q4Score),backgroundColor:'rgba(255,101,132,.5)',borderRadius:4},
+        ]
+      }
+    });
+  }
+
+  if (page === 'attendance') {
+    mkChart('chart-attendance-trend', {
+      type: 'line',
+      data: {
+        labels: ['Aug','Sep','Oct','Nov','Dec','Jan'],
+        datasets: EMPLOYEES.map((e,i)=>({
+          label:e.name.split(' ')[0],
+          data:[e.attendance-Math.random()*5,e.attendance-Math.random()*3,e.attendance+Math.random()*2,e.attendance,e.attendance-Math.random()*2,e.attendance].map(Math.round),
+          borderColor:['rgba(108,99,255,1)','rgba(0,212,170,1)','rgba(255,101,132,1)','rgba(255,169,77,1)','rgba(116,192,252,1)','rgba(46,204,113,1)'][i],
+          tension:.4,pointRadius:3,fill:false
+        }))
+      }
+    });
+  }
+
+  if (page === 'ai-predictions') {
+    mkChart('chart-ai-scores', {
+      type: 'bar',
+      data: {
+        labels: EMPLOYEES.map(e=>e.name.split(' ')[0]),
+        datasets: [{
+          label:'Predicted Performance Score',
+          data:EMPLOYEES.map(e=>e.kpiScore),
+          backgroundColor:EMPLOYEES.map(e=>e.kpiScore>=85?'rgba(0,212,170,.8)':e.kpiScore>=70?'rgba(255,169,77,.8)':'rgba(255,101,132,.8)'),
+          borderRadius:8
+        }]
+      },
+      options:{plugins:{legend:{display:false}},scales:{y:{min:0,max:100}}}
+    });
+    mkChart('chart-feature-imp', {
+      type: 'bar',
+      data: {
+        labels: ['Attendance','Task Completion','KPI Score','Delay Rate','Feedback Score'],
+        datasets: [{
+          label:'Feature Importance %',
+          data:[28,24,22,15,11],
+          backgroundColor:['rgba(108,99,255,.8)','rgba(0,212,170,.8)','rgba(255,169,77,.8)','rgba(255,101,132,.8)','rgba(116,192,252,.8)'],
+          borderRadius:6
+        }]
+      },
+      options:{indexAxis:'y',plugins:{legend:{display:false}},scales:{x:{min:0,max:35}}}
+    });
+    mkChart('chart-forecast', {
+      type: 'line',
+      data: {
+        labels: ['Oct 2024','Nov 2024','Dec 2024','Jan 2025','Feb 2025 (Pred)','Mar 2025 (Pred)'],
+        datasets: [
+          {label:'Actual Avg Score',data:[82,84,83,86,null,null],borderColor:'rgba(0,212,170,1)',backgroundColor:'rgba(0,212,170,.1)',fill:true,tension:.4,pointRadius:4},
+          {label:'Predicted Score',data:[null,null,null,86,88,90],borderColor:'rgba(108,99,255,1)',backgroundColor:'rgba(108,99,255,.1)',fill:true,tension:.4,pointRadius:4,borderDash:[5,5]}
+        ]
+      }
+    });
+  }
+
+  if (page === 'sentiment') {
+    mkChart('chart-sent-dist', {
+      type: 'doughnut',
+      data: {
+        labels: ['Positive','Neutral','Negative'],
+        datasets: [{data:[3,2,2],backgroundColor:['rgba(0,212,170,.8)','rgba(116,192,252,.8)','rgba(255,101,132,.8)'],borderWidth:3,borderColor:'#16161f'}]
+      },
+      options:{cutout:'60%',plugins:{legend:{position:'bottom'}}}
+    });
+    mkChart('chart-sent-trend', {
+      type: 'line',
+      data: {
+        labels: months,
+        datasets: [
+          {label:'Positive',data:[2,3,4,3,4,3],borderColor:'rgba(0,212,170,1)',backgroundColor:'rgba(0,212,170,.1)',fill:true,tension:.4},
+          {label:'Negative',data:[3,2,1,2,1,2],borderColor:'rgba(255,101,132,1)',backgroundColor:'rgba(255,101,132,.05)',fill:true,tension:.4},
+          {label:'Neutral',data:[2,2,3,2,3,2],borderColor:'rgba(116,192,252,1)',fill:false,tension:.4}
+        ]
+      }
+    });
+  }
+}
+
+// ── TABS ──
+function switchTab(tabId, containerId) {
+  const container = document.getElementById(containerId);
+  container.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+  container.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  const pane = document.getElementById('tab-' + tabId);
+  if (pane) { pane.classList.add('active'); setTimeout(() => initCharts('analytics'), 50); }
+  event.target.classList.add('active');
+}
+
+// ── MODAL ──
+function openModal(title, body) {
+  document.getElementById('modal-title').textContent = title;
+  document.getElementById('modal-body').innerHTML = body;
+  document.getElementById('modal-overlay').classList.add('open');
+}
+function closeModal() {
+  document.getElementById('modal-overlay').classList.remove('open');
+}
+
+// ── TOAST ──
+function showToast(msg, type = 'info') {
+  const t = document.getElementById('alert-toast');
+  t.textContent = msg;
+  t.className = `alert-toast ${type} show`;
+  setTimeout(() => t.classList.remove('show'), 3000);
+}
+
+// ── MISC ──
+function submitFeedback() {
+  const text = document.getElementById('feedback-text');
+  if (text && text.value.trim()) {
+    showToast('Feedback submitted and sentiment analyzed!', 'success');
+    text.value = '';
+  } else {
+    showToast('Please enter feedback text.', 'error');
+  }
+}
+function setRating(n, el) {
+  const stars = el.parentElement.querySelectorAll('.btn-sm-icon');
+  stars.forEach((s, i) => s.style.opacity = i < n ? '1' : '0.3');
+}
+document.getElementById('modal-overlay').addEventListener('click', function(e) {
+  if (e.target === this) closeModal();
+});
+
+// Auto-login for demo
+window.addEventListener('load', () => {
+  document.getElementById('login-email').value = 'admin@sipip.io';
+  document.getElementById('login-pass').value = 'Admin@2024';
+});
+async function loadDashboardStats() {
+    try {
+        const response = await fetch(`${API_BASE}/accounts/employees/`);
+        const data = await response.json();
+
+        document.getElementById("employeeCount").innerText = data.length;
+    } catch (error) {
+        console.error("Error loading employee data:", error);
+    }
+}
+
+loadDashboardStats();
+</script>
+</body>
+</html>

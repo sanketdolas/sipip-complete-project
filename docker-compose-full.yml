@@ -1,0 +1,57 @@
+version: '3.9'
+
+services:
+  frontend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: sipip_frontend
+    ports:
+      - "3000:3000"
+    environment:
+      - REACT_APP_API_URL=http://localhost:8000/api
+    depends_on:
+      - backend
+    networks:
+      - sipip_network
+
+  backend:
+    image: sipip-backend-web
+    container_name: sipip_web
+    ports:
+      - "8000:8000"
+    environment:
+      - DEBUG=False
+      - SECRET_KEY=django-insecure-sipip-2024
+      - ALLOWED_HOSTS=localhost,127.0.0.1,0.0.0.0
+      - DB_NAME=sipip_db
+      - DB_USER=sipip_user
+      - DB_PASSWORD=sipip_secure_pass_123
+      - DB_HOST=db
+      - DB_PORT=3306
+    depends_on:
+      - db
+    networks:
+      - sipip_network
+
+  db:
+    image: mysql:8.0
+    container_name: sipip_db
+    environment:
+      - MYSQL_ROOT_PASSWORD=sipip_secure_pass_123
+      - MYSQL_DATABASE=sipip_db
+      - MYSQL_USER=sipip_user
+      - MYSQL_PASSWORD=sipip_secure_pass_123
+    ports:
+      - "3307:3306"
+    volumes:
+      - db_data:/var/lib/mysql
+    networks:
+      - sipip_network
+
+volumes:
+  db_data:
+
+networks:
+  sipip_network:
+    driver: bridge
